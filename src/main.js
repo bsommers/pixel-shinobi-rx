@@ -14,6 +14,7 @@ import { createBot } from './sim/autopilot.js';
 import { createRenderer } from './render/draw.js';
 import { applyDifficulty } from './levels/difficulty.js';
 import { applySize } from './levels/size.js';
+import { createAudio } from './audio/player.js';
 
 const c = document.getElementById('game'), g2 = c.getContext('2d');
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
@@ -29,6 +30,9 @@ const touch = createTouch(c, { buttons: [{ id: 'jump', label: 'JUMP' }, { id: 'a
 const bus = createBus();
 const renderer = createRenderer(c);
 bus.on('hit', () => { hurtFlash = 1; });
+const audio = createAudio({ getSettings: () => settings });
+audio.attach(bus);
+addEventListener('pointerdown', () => audio.unlock()); // WebAudio may only start inside a user gesture
 
 function publish(gm, sd) {
   // Getters, not a snapshot copy: smoke reads live values. Never put the DOM or functions with side effects on this object.
@@ -75,12 +79,13 @@ function frame(now) {
   }
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   hurtFlash = Math.max(0, hurtFlash - dt * 3);
+  audio.setState(!game ? 'menu' : game.outcome ? 'over' : 'play');
   last = now; draw(dt);
   requestAnimationFrame(frame);
 }
 
 addEventListener('keydown', (e) => {
-  keys.add(e.key);
+  keys.add(e.key); audio.unlock();
   if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault?.(); // no page scroll while playing
 // menu:begin
   if (menu && e.key === 'Escape' && menu.handleKey(e)) e.preventDefault(); // Esc: pause / back / resume (ignored on the title screen)
@@ -103,7 +108,7 @@ if (autostart) {
       ['R', 'Restart'], ['Esc / P / pause button', 'Pause / resume']],
     options: [...DEFAULT_OPTIONS, { type: 'choice', key: 'difficulty', label: 'Difficulty', values: DIFFICULTIES.map((d) => [d, d[0].toUpperCase() + d.slice(1)]) }],
     getSettings: () => settings,
-    onSettings: (s) => { settings = s; saveSettings(s); },
+    onSettings: (s) => { settings = s; saveSettings(s); audio.applySettings(s); },
     onPlay: () => { startGame(); menu.close(true); },
     onResume: () => {},
     canResume: () => started,

@@ -14,6 +14,8 @@ The sim is pure and deterministic. The renderer only reads it. Levels are data. 
 | `src/render/sprites.js` | Neo and guard character-kit humanoid rigs (`node tools/sprites.mjs src/render/sprites.js --bg '#2a323b'`). |
 | `src/render/draw.js` | Camera, level layer, exit glow, pickups, guard sight cones, sprites, slash arcs, wisps, torchlight, vignette. |
 | `src/render/hud.js` | The mockup HUD: portrait, health segments (2 per hp), energy, vial slots, COMBO, score, level label, minimap, outcome banner. |
+| `src/audio/sounds.js` | Pure sound data: `SHINOBI_SFX` recipes, `EVENT_SFX`/`EVENT_JINGLE` (every sim bus event → a sound; a test enforces it), the `RUINS_THEME` loop (D in-scale, 112 bpm), win/lose jingles. |
+| `src/audio/player.js` | Browser-only. `createAudio({getSettings})` pre-renders the sounds with audio-kit into AudioBuffers on the first key or pointer press (autoplay policy), routes bus events, loops music per state (`menu`/`play`/`over`), applies master/sfx/music/mute. With no AudioContext it does nothing. |
 | `src/main.js` | Menu, keyboard and touch input to `{dx, dy, jump, attack, heal, mana}`, fixed-step loop, `window.__game` smoke handle. |
 
 ## Input contract
