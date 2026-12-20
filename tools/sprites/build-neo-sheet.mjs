@@ -26,6 +26,8 @@ export const ANIMS = {
   special: { frames: [15, 16, 17, 18, 19], fps: 10, loop: false },
   jump: { frames: [7], fps: 1, loop: false },
   guard: { frames: [17], fps: 1, loop: false },
+  victory: { frames: [18], fps: 1, loop: false }, // katana raised high: level won
+  crouch: { frames: [19], fps: 1, loop: false },  // low stance, katana forward: Down held while standing
 };
 
 const dec = spawnSync('magick', [root + SRC, '-depth', '8', 'RGBA:-'], { maxBuffer: 64 << 20 });

@@ -124,3 +124,12 @@ test('nav field decreases toward the exit along level01 and is finite on the flo
   const a = g.nav(3.5, 13), b = g.nav(20, 9), c = g.nav(60, 13);
   assert.ok(a > b && b > c && c > 0, [a, b, c].join(' '));
 });
+
+test('snapshot.crouch: Down held while standing still on the ground, never in the air or while running', async () => {
+  const { createGame, DEFAULT_LEVEL } = await import('../../src/sim/game.js');
+  const g = createGame({ seed: 1, level: DEFAULT_LEVEL });
+  assert.equal(run(g, {}, 0.5).player.crouch, false);
+  assert.equal(run(g, { dy: 1 }, 0.2).player.crouch, true);
+  assert.equal(run(g, { dy: 1, dx: 1 }, 0.2).player.crouch, false);
+  assert.equal(run(g, { dy: 1, jump: true }, 0.1).player.crouch, false);
+});

@@ -62,3 +62,11 @@ test('potion: a vial count drop starts the golden-item pose (15 raise, 16 cast);
   assert.equal(pickNeoFrame(p, 'idle', 0, POTION_DUR), 0, 'pose ends');
   assert.equal(pickNeoFrame({ atk: 0, vy: 0 }, 'idle', 0, 0), 10);
 });
+
+test('frames 18-19: victory pose when the level is won, crouch when Down is held standing', () => {
+  assert.equal(pickNeoFrame({ atk: -1, win: true }, 'idle', 0), 18);
+  assert.equal(pickNeoFrame({ atk: 0.1, win: true }, 'idle', 0), 18, 'victory beats a slash in flight');
+  assert.equal(pickNeoFrame({ atk: -1, crouch: true }, 'idle', 0), 19);
+  assert.equal(pickNeoFrame({ atk: 0, crouch: true }, 'idle', 0), 10, 'slashing from a crouch shows the slash');
+  assert.equal(pickNeoFrame({ atk: -1, crouch: true }, 'idle', 0, 0), 15, 'potion beats crouch');
+});

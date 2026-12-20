@@ -10,9 +10,10 @@ const cycle = (anim, t) => anim.frames[Math.floor(t * anim.fps) % anim.frames.le
 /** A vial count dropped between two snapshots = a potion was used (render-side; the sim needs no extra field). */
 export const usedPotion = (prev, p) => !!prev && (p.red < prev.red || p.blue < prev.blue);
 
-/** Player snapshot + view anim ('idle'|'run'|'jump'|'stun'|...) + seconds in that anim (+ seconds since a potion,
- *  or -1) -> sheet frame index. Attack wins over the potion pose. Pure. */
+/** Player snapshot (+ win: level won) + view anim ('idle'|'run'|'jump'|'stun'|...) + seconds in that anim (+ seconds
+ *  since a potion, or -1) -> sheet frame index. Priority: victory > attack > potion > crouch > state anims. Pure. */
 export function pickNeoFrame(p, anim, t, potionT = -1) {
+  if (p.win) return A.victory.frames[0];
   if (p.atk >= 0) {
     const k = Math.min(A.attack.frames.length - 1, Math.floor((p.atk / T.slash.dur) * A.attack.frames.length));
     return A.attack.frames[Math.max(0, k)];
@@ -21,6 +22,7 @@ export function pickNeoFrame(p, anim, t, potionT = -1) {
     const f = A.special.frames; // [15 raise, 16 cast, ...]
     return potionT < POTION_DUR / 2 ? f[0] : f[1];
   }
+  if (p.crouch) return A.crouch.frames[0];
   if (anim === 'stun') return A.guard.frames[0];
   if (anim === 'jump') return p.vy < 0 ? A.run.frames[2] : A.run.frames[4];
   if (anim === 'run') return cycle(A.run, t);

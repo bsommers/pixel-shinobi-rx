@@ -110,7 +110,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       }
       // Neo (blinks while invulnerable)
       const blink = p.inv > 0 && Math.floor(time * 20) % 2 === 0;
-      if (!blink) sprite('neo', 'neo', p, dt, X(p.x), Y(p.y), 1, p.atk >= 0 ? p.face : 0);
+      if (!blink) sprite('neo', 'neo', { ...p, win: !!s.outcome?.win }, dt, X(p.x), Y(p.y), 1, p.atk >= 0 ? p.face : 0);
       if (p.atk >= 0) slashArc(X(p.x), Y(p.y) - 0.95 * U, p.face, p.atk / T.slash.dur, 'rgba(124,232,255,1)', 6);
       // wisps
       for (const e of s.enemies) if (e.kind === 'wisp') {

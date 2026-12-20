@@ -253,7 +253,8 @@ function snapshot(s, map) {
     t: s.t, world: { w: map.W, h: map.H }, goal: { ...map.goal }, outcome: s.outcome, score: s.score,
     combo: s.combo, comboT: s.comboT, kills: s.kills, takedowns: s.takedowns,
     player: { x: p.x, y: p.y, vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, energy: p.energy, face: p.face, ground: p.ground,
-      mode: p.ground ? 'ground' : 'air', atk: p.atkT, inv: p.inv, red: p.red, blue: p.blue },
+      mode: p.ground ? 'ground' : 'air', atk: p.atkT, inv: p.inv, red: p.red, blue: p.blue,
+      crouch: !!p.drop && p.ground && Math.abs(p.vx) < 0.1 }, // visual only: Down held while standing
     enemies: [
       ...s.guards.map((g) => ({ kind: 'guard', id: g.id, x: g.x, y: g.y, face: g.face, hp: g.hp, maxHp: g.maxHp, state: g.state, timer: g.timer, alert: g.alert, dead: g.dead, deadT: g.deadT, vx: g.vx })),
       ...s.wisps.map((w) => ({ kind: 'wisp', x: w.x, y: w.y })),

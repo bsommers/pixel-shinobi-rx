@@ -1,6 +1,6 @@
 ---
-status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (all pushed)
-next: playtest feel (jump/slash tuning, audio mix by ear), editor work in game-factory (upstream tools/sprites/sheet-slice.mjs into art-kit), sheet frames 18-19 unused
+status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (crouch/victory committed locally, not pushed)
+next: playtest feel (jump/slash tuning, audio mix by ear), editor work in game-factory (upstream tools/sprites/sheet-slice.mjs into art-kit)
 depends: [game-factory (scaffold, character-kit humanoid rig, tools/sprites.mjs), raw-specs]
 ---
 
@@ -49,5 +49,5 @@ After decisions, from `..` (web example): `/home/bill/src/fun/game-factory/bin/f
 - Bot: skill 1 clears 10/10 seeds in about 9.7 s, and also clears insane and size 3. The novice (skill 0) clears 0%.
 - Art: procedural tiles in the @pixel_ruins_action palette and character-kit rigs (Neo from Pallet Runner; new shadow-ninja guard) with rim-light outlines. The generated 5x4 sheet is not used yet.
 - Audio (2026-12-20): audio-kit added; `src/audio/` maps all 11 sim events to SFX/jingles plus a looping Stone Ruins theme. 208 tests + verify + build + smoke:web green on the Linux build host; headless Chrome confirms SFX and the music loop start after a key press, with no console errors. The mix has not been heard by a person yet.
-- Painted Neo (2026-12-20): the 5x4 sheet is keyed, sliced and embedded (`?gfx=32bit` or Options → Neo art → Painted sheet). It is the default (settings gfx '32bit'); the pixel rig stays as an option. Row 4: frames 15→16 (golden item raise/cast) play for 0.36 s on potion use, detected render-side from a vial count drop; frame 17 is the hurt pose; 18–19 unused. The sheet adds ~90 KB to the single-file build (now 223 KB). 220 tests + gates green on the Linux build host; screenshots checked.
+- Painted Neo (2026-12-20): the 5x4 sheet is keyed, sliced and embedded (`?gfx=32bit` or Options → Neo art → Painted sheet). It is the default (settings gfx '32bit'); the pixel rig stays as an option. Row 4: frames 15→16 (golden item raise/cast) play for 0.36 s on potion use, detected render-side from a vial count drop; frame 17 is the hurt pose; 18 is the victory pose (level won); 19 is a crouch (Down held while standing, via the visual-only `snapshot().player.crouch`). The sheet adds ~90 KB to the single-file build (now 223 KB). 220 tests + gates green on the Linux build host; screenshots checked.
 - Known gaps: Press Start 2P isn't bundled (falls back to monospace); the level is short (~10 s for the bot).
