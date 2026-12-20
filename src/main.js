@@ -107,7 +107,7 @@ if (autostart) {
     controls: [['A D / Arrows', 'Run'], ['Space / W / Up / K', 'Jump (hold for height)'], ['J / X', 'Katana slash (costs energy)'],
       ['S / Down', 'Drop through ledges'], ['Q / E', 'Red vial (+hp) / blue vial (energy)'], ['Behind an unaware guard', 'Slash = silent takedown'],
       ['R', 'Restart'], ['Esc / P / pause button', 'Pause / resume']],
-    options: [...DEFAULT_OPTIONS, { type: 'choice', key: 'gfx', label: 'Neo art', values: [['16bit', 'Pixel rig'], ['32bit', 'Painted sheet']] }, { type: 'choice', key: 'difficulty', label: 'Difficulty', values: DIFFICULTIES.map((d) => [d, d[0].toUpperCase() + d.slice(1)]) }],
+    options: [...DEFAULT_OPTIONS, { type: 'choice', key: 'gfx', label: 'Neo art', values: [['32bit', 'Painted sheet'], ['16bit', 'Pixel rig']] }, { type: 'choice', key: 'difficulty', label: 'Difficulty', values: DIFFICULTIES.map((d) => [d, d[0].toUpperCase() + d.slice(1)]) }],
     getSettings: () => settings,
     onSettings: (s) => { settings = s; saveSettings(s); audio.applySettings(s); },
     onPlay: () => { startGame(); menu.close(true); },

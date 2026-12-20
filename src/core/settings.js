@@ -4,7 +4,7 @@
 import { GAME_ID } from './config.js';
 export const SETTINGS_KEY = `${GAME_ID}.settings`;
 export const DEFAULTS = Object.freeze({
-  master: 0.8, sfx: 1, music: 0.7, mute: false, gfx: '16bit', crt: false, difficulty: 'medium', size: 1,
+  master: 0.8, sfx: 1, music: 0.7, mute: false, gfx: '32bit', crt: false, difficulty: 'medium', size: 1,
 });
 
 // Validators for the legacy template keys; anything else of primitive type passes through unchanged.

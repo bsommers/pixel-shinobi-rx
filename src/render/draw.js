@@ -18,8 +18,8 @@ function toCanvas(pb) {
   return cv;
 }
 
-/** opts.neoArt() -> settings.gfx: '32bit' draws Neo from the painted sheet (src/render/neo-sheet.js), else the pixel rig. */
-export function createRenderer(canvas, { neoArt = () => '16bit' } = {}) {
+/** opts.neoArt() -> settings.gfx: '32bit' (default) draws Neo from the painted sheet (src/render/neo-sheet.js), '16bit' the pixel rig. */
+export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
   const g = canvas.getContext('2d');
   const cast = CAN ? mapSets(buildCast()) : null;
   const neoSheet = CAN ? createNeoSheet() : null;

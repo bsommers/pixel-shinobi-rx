@@ -8,7 +8,7 @@ test('garbage becomes defaults; values clamped; enums validated', () => {
   assert.deepEqual(sanitizeSettings(null), { ...DEFAULTS });
   const s = sanitizeSettings({ master: 9, sfx: -1, music: 'x', gfx: 'bad', size: 7, difficulty: 'nope', mute: 'yes' });
   assert.equal(s.master, 1); assert.equal(s.sfx, 0); assert.equal(s.music, DEFAULTS.music);
-  assert.equal(s.gfx, '16bit'); assert.equal(s.size, 1); assert.equal(s.difficulty, 'medium'); assert.equal(s.mute, false);
+  assert.equal(s.gfx, '32bit'); assert.equal(s.size, 1); assert.equal(s.difficulty, 'medium'); assert.equal(s.mute, false);
 });
 test('save/load round-trips; corrupt storage never throws', () => {
   const st = mem();
