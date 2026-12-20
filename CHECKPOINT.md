@@ -1,5 +1,5 @@
 ---
-status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (crouch/victory committed locally, not pushed)
+status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (all pushed)
 next: playtest feel (jump/slash tuning, audio mix by ear), editor work in game-factory (upstream tools/sprites/sheet-slice.mjs into art-kit)
 depends: [game-factory (scaffold, character-kit humanoid rig, tools/sprites.mjs), raw-specs]
 ---
