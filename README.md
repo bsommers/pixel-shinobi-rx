@@ -1,5 +1,7 @@
 # Pixel Shinobi Rx
 
+> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/pixel-shinobi-rx.md)) for how this repo fits with the others.
+
 A 2D side-scrolling pixel-art ninja stealth/action platformer. Neo slips through **Level 1-2: Stone Ruins**: mossy terraces,
 stairs, spike pits, a drifting spirit wisp and shadow-ninja guards, with torchlight and a retro HUD (portrait, segmented health,
 energy, red/blue vials, combo, minimap). Web Canvas2D, no dependencies; `npm run build` makes a single 120 KB HTML file.
