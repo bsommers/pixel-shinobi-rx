@@ -1,5 +1,24 @@
 # Pixel Shinobi Rx
 
+A 2D side-scrolling pixel-art ninja stealth/action platformer. Neo slips through **Level 1-2: Stone Ruins**: mossy terraces,
+stairs, spike pits, a drifting spirit wisp and shadow-ninja guards, with torchlight and a retro HUD (portrait, segmented health,
+energy, red/blue vials, combo, minimap). Web Canvas2D, no dependencies; `npm run build` makes a single 120 KB HTML file.
+
+| Keys | Action |
+|---|---|
+| A D / Arrows | Run |
+| Space / W / Up / K | Jump (hold for height) |
+| J / X | Katana slash (costs energy) |
+| S / Down | Drop through ledges |
+| Q / E | Red vial (+2 hp) / blue vial (full energy) |
+| R, Esc / P | Restart, pause |
+
+Stealth: a guard's amber cone is what it sees. Slash an unaware guard from behind for a silent takedown; once alerted it
+telegraphs each strike with a `!`. Touch: left half = move stick, hold the right half to slash, JUMP / SLASH / HP / EN buttons.
+Design and module contract: `ARCHITECTURE.md`.
+
+## Tooling
+
 Scaffolded by `game-factory new --web`. `npm start` serves the game (port 4781), `npm test` runs the suites.
 `npm run plan` then `npm run tracker` opens the swarm tracker (port 4780).
 

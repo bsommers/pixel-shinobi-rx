@@ -1,47 +1,81 @@
-// Reference bot: deterministic look-ahead. decide(g) -> {dx, dy}. It never stalls: every candidate plan is scored on the CLONED game
-// after `horizon` ticks, and progress toward the goal is part of the score, so the bot keeps advancing and only detours around danger.
-// (A force-sum bot, goal pull minus hazard push, parks at the equilibrium point and stalls; do not write that.)
-// skill: 0 = beeline (ignores hazards: the "novice"), 1 = short look-ahead, 2+ = longer look-ahead + wider plan family.
-// 0<skill<1 is humanised: with probability 1-skill a decision is a plain beeline (seeded, deterministic).
-import { DT } from '../core/defs.js';
+// Reference bot for the platformer: deterministic look-ahead over composite inputs. decide(g) -> {dx, dy, jump, attack, heal, mana}.
+// Every candidate plan is scored on a CLONED game after `horizon` ticks: hold the candidate for the first third, then follow
+// policy() (run downhill on the nav field, jump walls and gaps, slash guards in reach). Progress on game.nav is part of the score,
+// so the bot never parks at an equilibrium (docs/BOTPLAY.md).
+// skill 0 = novice: run at the exit, jump only at walls, never fight (falls in pits, eats guard strikes).
+// 0 < skill < 1 is humanised: with probability 1 - skill a decision is the novice one (seeded, deterministic).
+import { DT, TUNING as T } from '../core/defs.js';
 
-const DIRS = (() => { const a = []; for (let i = 0; i < 16; i++) a.push([Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]); a.push([0, 0]); return a; })();
 const near = (v) => Math.round(v * 1e6) / 1e6;
+
+function navOf(g, x, y) { return g.nav ? g.nav(x, y) : Math.abs(g.snapshot().goal.x - x); }
+
+/** Novice: straight at the exit, jumping only when a wall is in the way. */
+function novice(g) {
+  const s = g.snapshot(), p = s.player, dir = Math.sign(s.goal.x - p.x) || 1;
+  return { dx: dir, dy: 0, jump: wallAhead(g, p, dir) || (p.vy < 0 && !p.ground), attack: false, heal: false, mana: false };
+}
+
+function wallAhead(g, p, dir) {
+  const m = g.map; if (!m) return false;
+  const c = Math.floor(p.x + dir * (T.bodyW / 2 + 0.3));
+  return m.solid(c, Math.floor(p.y - 1.5)) || (m.solid(c, Math.floor(p.y - 0.5)) && m.solid(c, Math.floor(p.y - 1.5)));
+}
+function gapAhead(g, p, dir) {
+  const m = g.map; if (!m) return false;
+  const r = Math.round(p.y), firm = (c) => m.solid(c, r) || m.oneway(c, r);
+  const c1 = Math.floor(p.x + dir * 0.9);
+  return !firm(c1) && !m.solid(c1, r - 1);
+}
+
+/** Competent default policy: used for the tail of every plan and as the tie-winning first candidate. */
+export function policy(g) {
+  const s = g.snapshot(), p = s.player;
+  const left = navOf(g, p.x - 0.6, p.y), right = navOf(g, p.x + 0.6, p.y);
+  const dir = left < right - 0.01 ? -1 : right < left - 0.01 ? 1 : Math.sign(s.goal.x - p.x) || 1;
+  let attack = false, threat = false;
+  for (const e of s.enemies) {
+    if (e.kind !== 'guard' || e.dead) continue;
+    const dx = e.x - p.x;
+    if (Math.abs(e.y - p.y) < 1.3 && Math.abs(dx) < T.slash.reach + 0.2) { threat = true; if (Math.sign(dx) === p.face || Math.abs(dx) < 0.3) attack = true; }
+  }
+  const jump = (p.ground && (wallAhead(g, p, dir) || gapAhead(g, p, dir))) || (p.vy < 0 && !p.ground);
+  return { dx: dir, dy: 0, jump, attack, heal: p.hp <= 2 && p.red > 0, mana: threat && p.energy < T.slash.cost * 2 && p.blue > 0 };
+}
 
 export function createBot({ skill = 1, seed = 1 } = {}) {
   let s = (seed | 0) || 1; // tiny LCG, independent of the game's rng
   const rand = () => { s = (Math.imul(s, 1664525) + 1013904223) | 0; return (s >>> 0) / 4294967296; };
-  const horizon = skill <= 0 ? 0 : Math.round(18 * Math.min(skill, 4) ** 0.8) + 6; // ticks looked ahead per plan
-  let hold = null; // [dx, dy, ticksLeft]: commit to a chosen direction for a few ticks (stable, cheap)
+  const horizon = skill <= 0 ? 0 : Math.round(18 * Math.min(skill, 4) ** 0.8) + 12;
+  const CANDS = [];
+  for (const dx of [1, -1, 0]) for (const jump of [false, true]) for (const attack of [false, true]) CANDS.push({ dx, dy: 0, jump, attack });
+  let hold = null; // [input, ticksLeft]
 
-  const beeline = (g) => { const { player: p, goal } = g.snapshot(); const d = Math.hypot(goal.x - p.x, goal.y - p.y) || 1; return { dx: (goal.x - p.x) / d, dy: (goal.y - p.y) / d }; };
-
-  function score(g, dx, dy, ticks) {
-    const sim = g.clone(), in0 = { dx, dy };
-    const hp0 = sim.snapshot().player.hp;
+  function score(g, first, ticks) {
+    const sim = g.clone(), s0 = sim.snapshot(), hp0 = s0.player.hp, k0 = s0.kills;
     for (let i = 0; i < ticks && !sim.outcome; i++) {
-      // plan: hold the first direction for 1/3 of the horizon, then beeline (so a dodge is followed by progress, not another dodge)
-      sim.update(DT, i < ticks / 3 ? in0 : beeline(sim));
+      const pol = policy(sim);
+      sim.update(DT, i < ticks / 3 ? { ...first, heal: pol.heal, mana: pol.mana } : pol);
     }
-    const a = sim.snapshot(), lost = hp0 - a.player.hp;
     if (sim.outcome?.win) return 1e6 - sim.t;
     if (sim.outcome) return -1e6;
-    return -lost * 1000 - Math.hypot(a.goal.x - a.player.x, a.goal.y - a.player.y);
+    const a = sim.snapshot();
+    return -(hp0 - a.player.hp) * 1000 + (a.kills - k0) * 20 - navOf(sim, a.player.x, a.player.y);
   }
 
   return {
     skill,
     decide(g) {
-      if (horizon === 0 || (skill < 1 && rand() > skill)) { hold = null; return beeline(g); }
-      if (hold && hold[2] > 0) { hold[2]--; return { dx: hold[0], dy: hold[1] }; }
-      const b = beeline(g);
-      let best = null, bestScore = -Infinity;
-      for (const [dx, dy] of [[b.dx, b.dy], ...DIRS]) { // beeline first: wins ties, so equal plans keep making progress
-        const v = near(score(g, dx, dy, horizon));
-        if (v > bestScore) { bestScore = v; best = [dx, dy]; }
+      if (horizon === 0 || (skill < 1 && rand() > skill)) { hold = null; return novice(g); }
+      if (hold && hold[1] > 0) { hold[1]--; return hold[0]; }
+      const pol = policy(g);
+      let best = pol, bestScore = near(score(g, pol, horizon));
+      for (const c of CANDS) {
+        const v = near(score(g, c, horizon));
+        if (v > bestScore) { bestScore = v; best = { ...c, heal: pol.heal, mana: pol.mana }; }
       }
-      hold = [best[0], best[1], 4];
-      return { dx: best[0], dy: best[1] };
+      hold = [best, 3];
+      return best;
     },
   };
 }
