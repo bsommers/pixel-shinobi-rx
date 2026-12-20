@@ -68,7 +68,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
   }
 
   return {
-    reset() { cam = null; views = new Map(); },
+    reset() { cam = null; views = new Map(); neoSheet?.reset(); },
     draw(game, dt, extra = {}) {
       time += dt;
       const W = canvas.width, H = canvas.height;

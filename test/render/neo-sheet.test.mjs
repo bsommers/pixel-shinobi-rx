@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NEO_SHEET, NEO_SHEET_PNG } from '../../src/render/neo-sheet.data.js';
-import { pickNeoFrame, createNeoSheet } from '../../src/render/neo-sheet.js';
+import { pickNeoFrame, createNeoSheet, usedPotion, POTION_DUR } from '../../src/render/neo-sheet.js';
 import { TUNING as T } from '../../src/core/defs.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../../assets/neo-sheet.manifest.json', import.meta.url), 'utf8'));
@@ -49,4 +49,16 @@ test('createNeoSheet without Image (Node) reports not ready and draws nothing', 
   const s = createNeoSheet();
   assert.equal(s.ready, false);
   assert.equal(s.draw(null, {}, 'idle', 0, 0, 0, 1), false);
+});
+
+test('potion: a vial count drop starts the golden-item pose (15 raise, 16 cast); attack still wins', () => {
+  assert.equal(usedPotion(null, { red: 0, blue: 1 }), false);
+  assert.equal(usedPotion({ red: 1, blue: 1 }, { red: 0, blue: 1 }), true);
+  assert.equal(usedPotion({ red: 1, blue: 1 }, { red: 1, blue: 0 }), true);
+  assert.equal(usedPotion({ red: 1, blue: 1 }, { red: 2, blue: 1 }), false, 'a pickup is not a use');
+  const p = { atk: -1, vy: 0 };
+  assert.equal(pickNeoFrame(p, 'run', 0, 0), 15);
+  assert.equal(pickNeoFrame(p, 'idle', 0, POTION_DUR * 0.75), 16);
+  assert.equal(pickNeoFrame(p, 'idle', 0, POTION_DUR), 0, 'pose ends');
+  assert.equal(pickNeoFrame({ atk: 0, vy: 0 }, 'idle', 0, 0), 10);
 });
