@@ -7,8 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PixBuf, encodePng } from '../../src/kits/art-kit/index.js';
-import { keyBackground, detectFrames, footPivot, crop, downscale, hardenAlpha, rimOutline } from './sheet-slice.mjs';
+import { PixBuf, encodePng, sliceSheet, shelfAtlas } from '../../src/kits/art-kit/index.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const SRC = 'assets/src/neo-spritesheet-5x4.webp';
@@ -33,30 +32,16 @@ export const ANIMS = {
 const dec = spawnSync('magick', [root + SRC, '-depth', '8', 'RGBA:-'], { maxBuffer: 64 << 20 });
 if (dec.status !== 0) { console.error('magick failed (is ImageMagick installed?):', dec.stderr?.toString() || dec.error); process.exit(1); }
 const W = 1024, H = dec.stdout.length / 4 / W;
-const img = keyBackground({ w: W, h: H, data: new Uint8Array(dec.stdout) }, { tol: 10 });
-const rects = detectFrames(img, { rows: 4, cols: 5 });
-
-// Height of Neo without the sword hilt is not measurable automatically; the idle frame's full height sets the scale.
-const scale = TARGET_H / rects[0].h;
-const frames = rects.map((r) => {
-  const piv = footPivot(img, r), small = rimOutline(hardenAlpha(downscale(crop(img, r), scale)), RIM);
-  // the rim pads 1px per side: pivot x shifts by 1; the rim row under the boots sinks into the ground
-  return { src: r, img: small, px: Math.round(piv.x * scale) + 1, py: small.h - 1 };
-});
-
+// art-kit sliceSheet: border flood-fill black-to-alpha, auto-detected 4x5 frames, stance pivots, scale so the idle
+// frame (0) is TARGET_H tall, hard alpha, 1px rim (pivot x shifts by 1; the rim row under the boots sinks into the ground).
+const { scale, frames } = sliceSheet({ w: W, h: H, data: new Uint8Array(dec.stdout) }, { rows: 4, cols: 5, tol: 10, targetHeight: TARGET_H, rim: RIM });
+const rects = frames.map((f) => f.src);
 // Atlas: one shelf per sheet row, frames left to right.
-let atlasW = 0, atlasH = 0;
-const shelves = [0, 1, 2, 3].map((row) => frames.slice(row * 5, row * 5 + 5));
-for (const sh of shelves) {
-  let x = 0, hh = 0;
-  for (const f of sh) { f.x = x; f.y = atlasH; x += f.img.w + PAD; hh = Math.max(hh, f.img.h); }
-  atlasW = Math.max(atlasW, x); atlasH += hh + PAD;
-}
-const atlas = new PixBuf(atlasW, atlasH);
-for (const f of frames) for (let y = 0; y < f.img.h; y++) atlas.rgba.set(f.img.data.subarray(y * f.img.w * 4, (y + 1) * f.img.w * 4), ((f.y + y) * atlasW + f.x) * 4);
+const { atlas, frames: placed } = shelfAtlas(frames, { perRow: 5, pad: PAD });
+const out = placed.map(({ x, y, w, h, px, py }) => ({ x, y, w, h, px, py }));
+const atlasW = atlas.w, atlasH = atlas.h;
 const png = encodePng(atlas);
 
-const out = frames.map((f) => ({ x: f.x, y: f.y, w: f.img.w, h: f.img.h, px: f.px, py: f.py }));
 const manifest = {
   assetName: 'neo_player_sheet', source: SRC, sourceFrames: rects, scale: +scale.toFixed(5), targetHeight: TARGET_H,
   atlas: { w: atlasW, h: atlasH }, frames: out, anims: ANIMS, note: 'px/py = ground pivot (feet) in frame pixels; 1px rim outline included; frames face right',

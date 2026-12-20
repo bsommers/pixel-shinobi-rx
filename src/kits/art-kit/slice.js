@@ -1,6 +1,8 @@
-// Generated-sheet slicing (zero deps, pure): black-to-alpha keying, auto grid detection, trim, pivot, downscale.
-// Works on raw RGBA bytes { w, h, data: Uint8Array }. Used by tools/sprites/build-neo-sheet.mjs. Candidate for
-// upstreaming into game-factory art-kit / the sprite editor (raw-specs/sprite-editor-studio).
+// art-kit/slice: cut a generated sprite sheet (frames painted on flat black) into game frames. Zero deps, pure.
+// Black-to-alpha keying, auto grid detection (frames need not sit on a uniform grid), trim, ground pivot,
+// premultiplied downscale, hard alpha, 1px rim outline, and a shelf atlas. Raw images are { w, h, data: Uint8Array RGBA };
+// rgbaToPixBuf / pixBufToRgba bridge to PixBuf. Upstreamed from Pixel Shinobi Rx (tools/sprites/sheet-slice.mjs).
+import { PixBuf } from './pixbuf.js';
 
 const lum = (d, i) => Math.max(d[i], d[i + 1], d[i + 2]);
 
@@ -122,4 +124,43 @@ export function rimOutline(img, rgb) {
   }
   for (const i of rim) data.set([...rgb, 255], i);
   return { w, h, data };
+}
+
+/** Raw RGBA image -> PixBuf (copy). */
+export function rgbaToPixBuf(img) { const p = new PixBuf(img.w, img.h); p.rgba.set(img.data); return p; }
+/** PixBuf -> raw RGBA image (copy). */
+export function pixBufToRgba(p) { return { w: p.w, h: p.h, data: new Uint8Array(p.rgba) }; }
+
+/** One call from a raw sheet to game frames. Keys the background (mutates img), finds rows x cols frames, scales them so
+ *  frame `refFrame` is `targetHeight` px tall (or by `scale`), hardens alpha, and adds a 1px `rim` outline if given.
+ *  -> { scale, frames: [{ src: {x,y,w,h} in the sheet, img: raw RGBA, px, py }] }; px/py = ground pivot in frame px
+ *  (py sits on the last opaque row, so a rim row under the feet sinks into the ground). */
+export function sliceSheet(img, { rows, cols, tol = 10, targetHeight, scale, refFrame = 0, cut = 110, rim, band = 0.08 } = {}) {
+  keyBackground(img, { tol });
+  const rects = detectFrames(img, { rows, cols });
+  const s = scale ?? (targetHeight ? targetHeight / rects[refFrame].h : 1);
+  if (!(s > 0)) throw new Error('sliceSheet: scale must be > 0');
+  const pad = rim ? 1 : 0;
+  const frames = rects.map((r) => {
+    const piv = footPivot(img, r, { band });
+    let out = hardenAlpha(downscale(crop(img, r), s), cut);
+    if (rim) out = rimOutline(out, rim);
+    return { src: r, img: out, px: Math.round(piv.x * s) + pad, py: out.h - pad };
+  });
+  return { scale: s, frames };
+}
+
+/** Shelf atlas: `perRow` frames per shelf, left to right, `pad` px apart. frames: [{ img: raw RGBA, ...rest }].
+ *  -> { atlas: PixBuf, frames: [{ ...rest, x, y, w, h }] } (rest keeps px/py etc.; img and src are dropped). */
+export function shelfAtlas(frames, { perRow = frames.length, pad = 1 } = {}) {
+  if (!(perRow >= 1)) throw new Error('shelfAtlas: perRow must be >= 1');
+  let W = 0, H = 0; const placed = [];
+  for (let i = 0; i < frames.length; i += perRow) {
+    let x = 0, hh = 0;
+    for (const f of frames.slice(i, i + perRow)) { placed.push({ f, x, y: H }); x += f.img.w + pad; hh = Math.max(hh, f.img.h); }
+    W = Math.max(W, x); H += hh + pad;
+  }
+  const atlas = new PixBuf(Math.max(1, W), Math.max(1, H));
+  for (const { f, x, y } of placed) for (let r = 0; r < f.img.h; r++) atlas.rgba.set(f.img.data.subarray(r * f.img.w * 4, (r + 1) * f.img.w * 4), ((y + r) * atlas.w + x) * 4);
+  return { atlas, frames: placed.map(({ f: { img, src, ...rest }, x, y }) => ({ ...rest, x, y, w: img.w, h: img.h })) };
 }
