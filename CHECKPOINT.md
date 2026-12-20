@@ -1,6 +1,6 @@
 ---
 status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (all pushed)
-next: playtest feel (jump/slash tuning, audio mix by ear), editor work in game-factory (upstream tools/sprites/sheet-slice.mjs into art-kit)
+next: push + PR game-factory branch feat/art-kit-sheet-slice (committed, not pushed); after merge, swap the game to the kit slicer; playtest feel (jump/slash tuning, audio mix by ear)
 depends: [game-factory (scaffold, character-kit humanoid rig, tools/sprites.mjs), raw-specs]
 ---
 
@@ -51,3 +51,12 @@ After decisions, from `..` (web example): `/home/bill/src/fun/game-factory/bin/f
 - Audio (2026-12-20): audio-kit added; `src/audio/` maps all 11 sim events to SFX/jingles plus a looping Stone Ruins theme. 208 tests + verify + build + smoke:web green on the Linux build host; headless Chrome confirms SFX and the music loop start after a key press, with no console errors. The mix has not been heard by a person yet.
 - Painted Neo (2026-12-20): the 5x4 sheet is keyed, sliced and embedded (`?gfx=32bit` or Options → Neo art → Painted sheet). It is the default (settings gfx '32bit'); the pixel rig stays as an option. Row 4: frames 15→16 (golden item raise/cast) play for 0.36 s on potion use, detected render-side from a vial count drop; frame 17 is the hurt pose; 18 is the victory pose (level won); 19 is a crouch (Down held while standing, via the visual-only `snapshot().player.crouch`). The sheet adds ~90 KB to the single-file build (now 223 KB). 220 tests + gates green on the Linux build host; screenshots checked.
 - Known gaps: Press Start 2P isn't bundled (falls back to monospace); the level is short (~10 s for the bot).
+
+## Upstream: art-kit sheet slicing (2026-12-20)
+
+- game-factory branch `feat/art-kit-sheet-slice` (commit bf4c3f5, off origin/main 27ff1fc), in worktree `/datanapps/game-factory-wt-sheet-slice`. Committed locally; NOT pushed, no PR yet. The main game-factory checkout has another session's uncommitted asset-library work; it was left alone.
+- Adds `templates/web-project/src/kits/art-kit/slice.js`: the same primitives as `tools/sprites/sheet-slice.mjs`, plus `sliceSheet` (key, detect, pivot, scale, harden, rim in one call; matches build-neo-sheet's px/py) and `shelfAtlas` (PixBuf atlas + pivots), and `rgbaToPixBuf`/`pixBufToRgba`. The kit index re-exports them with collision-free names (`cropRgba`, `downscaleRgba`, `trimFrame`, `opaqueRuns`, `mergeRuns`) because docs-kit already exports `trim`. Tests were added to the template art-kit test (33 kit tests pass); `docs/KITS.md` section; CHANGELOG.
+- Factory suite on the Linux build host: 579 pass, 16 skipped, and 1 failure: `hygiene: no .pyc tracked`, which needs `.git` and the rsync copy has none. That test passes locally in the worktree.
+- After merge: copy the kit's `slice.js` into this game (`kits.add` is additive only, so copy or re-add art-kit by hand), point `build-neo-sheet.mjs` at `sliceSheet`/`shelfAtlas`, then delete `tools/sprites/sheet-slice.mjs` and move its test.
+- Baseline at session start (build host): 223 tests + verify green.
+
