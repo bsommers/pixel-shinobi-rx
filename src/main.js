@@ -28,7 +28,8 @@ const keys = new Set();
 // touch: left half = move stick, right half held = slash; buttons are one-shot taps
 const touch = createTouch(c, { buttons: [{ id: 'jump', label: 'JUMP' }, { id: 'atk', label: 'SLASH' }, { id: 'red', label: 'HP' }, { id: 'blue', label: 'EN' }] });
 const bus = createBus();
-const renderer = createRenderer(c);
+const gfxParam = params.get('gfx'); // ?gfx=32bit|16bit overrides the saved setting (screenshots, smoke)
+const renderer = createRenderer(c, { neoArt: () => gfxParam ?? settings.gfx });
 bus.on('hit', () => { hurtFlash = 1; });
 const audio = createAudio({ getSettings: () => settings });
 audio.attach(bus);
@@ -106,7 +107,7 @@ if (autostart) {
     controls: [['A D / Arrows', 'Run'], ['Space / W / Up / K', 'Jump (hold for height)'], ['J / X', 'Katana slash (costs energy)'],
       ['S / Down', 'Drop through ledges'], ['Q / E', 'Red vial (+hp) / blue vial (energy)'], ['Behind an unaware guard', 'Slash = silent takedown'],
       ['R', 'Restart'], ['Esc / P / pause button', 'Pause / resume']],
-    options: [...DEFAULT_OPTIONS, { type: 'choice', key: 'difficulty', label: 'Difficulty', values: DIFFICULTIES.map((d) => [d, d[0].toUpperCase() + d.slice(1)]) }],
+    options: [...DEFAULT_OPTIONS, { type: 'choice', key: 'gfx', label: 'Neo art', values: [['16bit', 'Pixel rig'], ['32bit', 'Painted sheet']] }, { type: 'choice', key: 'difficulty', label: 'Difficulty', values: DIFFICULTIES.map((d) => [d, d[0].toUpperCase() + d.slice(1)]) }],
     getSettings: () => settings,
     onSettings: (s) => { settings = s; saveSettings(s); audio.applySettings(s); },
     onPlay: () => { startGame(); menu.close(true); },

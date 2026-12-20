@@ -1,6 +1,6 @@
 ---
-status: SLICE 1 PLAYABLE + AUDIO 2026-12-20 (audio committed locally, not pushed) — Level 1-2 Stone Ruins: Neo, guards, wisp, spikes, full HUD; 192 tests + verify + build + smoke:web green on the Linux build host
-next: playtest feel (jump/slash tuning, audio mix by ear), 5x4 sheet keyed to alpha, editor work in game-factory
+status: SLICE 1 PLAYABLE + AUDIO + PAINTED NEO 2026-12-20 (sheet committed locally, not pushed) — Level 1-2 Stone Ruins: Neo, guards, wisp, spikes, full HUD; 192 tests + verify + build + smoke:web green on the Linux build host
+next: playtest feel (jump/slash tuning, audio mix by ear), pick the default Neo art, potion/special-row frames keyed to alpha, editor work in game-factory
 depends: [game-factory (scaffold, character-kit humanoid rig, tools/sprites.mjs), raw-specs]
 ---
 
@@ -49,4 +49,5 @@ After decisions, from `..` (web example): `/home/bill/src/fun/game-factory/bin/f
 - Bot: skill 1 clears 10/10 seeds in about 9.7 s, and also clears insane and size 3. The novice (skill 0) clears 0%.
 - Art: procedural tiles in the @pixel_ruins_action palette and character-kit rigs (Neo from Pallet Runner; new shadow-ninja guard) with rim-light outlines. The generated 5x4 sheet is not used yet.
 - Audio (2026-12-20): audio-kit added; `src/audio/` maps all 11 sim events to SFX/jingles plus a looping Stone Ruins theme. 208 tests + verify + build + smoke:web green on the Linux build host; headless Chrome confirms SFX and the music loop start after a key press, with no console errors. The mix has not been heard by a person yet.
+- Painted Neo (2026-12-20): the 5x4 sheet is keyed, sliced and embedded (`?gfx=32bit` or Options → Neo art → Painted sheet). The default is still the pixel rig. Row 4 (special) is only used for the hurt pose (frame 17). The sheet adds ~90 KB to the single-file build (now 223 KB). 220 tests + gates green on the Linux build host; screenshots checked.
 - Known gaps: Press Start 2P isn't bundled (falls back to monospace); the level is short (~10 s for the bot).

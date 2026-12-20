@@ -6,6 +6,7 @@ import { paintLevel, torches } from './tiles.js';
 import { buildCast, SPRITE_W, SPRITE_H, FOOT_ROW } from './sprites.js';
 import { createFacingView } from '../kits/character-kit/humanoid.js';
 import { drawHud, vial } from './hud.js';
+import { createNeoSheet } from './neo-sheet.js';
 
 export const ZOOM = 2;
 const U = TILE_PX * ZOOM; // screen px per tile
@@ -17,9 +18,11 @@ function toCanvas(pb) {
   return cv;
 }
 
-export function createRenderer(canvas) {
+/** opts.neoArt() -> settings.gfx: '32bit' draws Neo from the painted sheet (src/render/neo-sheet.js), else the pixel rig. */
+export function createRenderer(canvas, { neoArt = () => '16bit' } = {}) {
   const g = canvas.getContext('2d');
   const cast = CAN ? mapSets(buildCast()) : null;
+  const neoSheet = CAN ? createNeoSheet() : null;
   const levelCache = new WeakMap();
   let cam = null, views = new Map(), lastMap = null, time = 0;
 
@@ -39,8 +42,9 @@ export function createRenderer(canvas) {
   function sprite(id, key, body, dt, sx, sy, alpha = 1, forceFace) {
     const v = viewFor(key).update({ x: body.x, y: body.y, mode: body.mode, stunned: body.stunned }, dt);
     const facing = forceFace ? (forceFace > 0 ? 'right' : 'left') : v.facing;
-    const frames = cast[id][facing][v.anim] ?? cast[id][facing].idle, fr = frames[v.index % frames.length];
     g.globalAlpha = alpha;
+    if (id === 'neo' && neoArt() === '32bit' && neoSheet.draw(g, body, v.anim, dt, sx, sy, body.face)) { g.globalAlpha = 1; return; }
+    const frames = cast[id][facing][v.anim] ?? cast[id][facing].idle, fr = frames[v.index % frames.length];
     g.drawImage(fr, Math.round(sx - (SPRITE_W / 2) * ZOOM), Math.round(sy - (FOOT_ROW + 1) * ZOOM), SPRITE_W * ZOOM, SPRITE_H * ZOOM);
     g.globalAlpha = 1;
   }
