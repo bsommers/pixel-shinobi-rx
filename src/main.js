@@ -12,6 +12,7 @@ import { createTouch } from './ui/touch.js';
 import { createGame, DEFAULT_LEVEL } from './sim/game.js';
 import { createBot } from './sim/autopilot.js';
 import { createRenderer } from './render/draw.js';
+import { loadHudFont } from './render/hud-font.js';
 import { applyDifficulty } from './levels/difficulty.js';
 import { applySize } from './levels/size.js';
 import { createAudio } from './audio/player.js';
@@ -30,6 +31,7 @@ const touch = createTouch(c, { buttons: [{ id: 'jump', label: 'JUMP' }, { id: 'a
 const bus = createBus();
 const gfxParam = params.get('gfx'); // ?gfx=32bit|16bit overrides the saved setting (screenshots, smoke)
 const renderer = createRenderer(c, { neoArt: () => gfxParam ?? settings.gfx });
+loadHudFont(); // HUD pixel font: canvas text switches to it once loaded (it redraws every frame)
 bus.on('hit', () => { hurtFlash = 1; });
 const audio = createAudio({ getSettings: () => settings });
 audio.attach(bus);

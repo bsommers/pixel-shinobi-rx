@@ -53,6 +53,20 @@ function stageEntry(log) {
   return join(tmp, 'entry.js');
 }
 
+/** Third-party licences shipped with the build: [repo path, name in dist/web]. The OFL requires its text with every copy of the font. */
+const LICENSE_FILES = [['assets/fonts/OFL.txt', 'OFL-font.txt']];
+/** The single-file build has no folder: embed each licence as inert text (type text/plain never runs). */
+function withLicenses(html) {
+  const blocks = LICENSE_FILES.filter(([src]) => existsSync(join(root, src))).map(([src, name]) => {
+    const text = readFileSync(join(root, src), 'utf8');
+    if (/<\/script/i.test(text)) throw new Error(src + ': cannot embed text containing </script');
+    return `<script type="text/plain" id="license-${name.replace(/\W+/g, '-').toLowerCase()}">\n${text}</script>`;
+  }).join('\n');
+  if (!blocks) return html;
+  if (!html.includes('</body>')) throw new Error('index.html has no </body>');
+  return html.replace('</body>', () => blocks + '\n</body>');
+}
+
 /** Build everything; returns { bundled, files:[{name,bytes,gzip}] }. */
 export function buildWeb({ bundle = true, log = console.log, outDir } = {}) {
   dist = outDir ? resolve(outDir) : join(root, 'dist'); web = join(dist, 'web'); // tests pass a temp outDir so they never clobber dist/
@@ -87,8 +101,10 @@ export function buildWeb({ bundle = true, log = console.log, outDir } = {}) {
       .replace(/<link rel="stylesheet" href="style\.css">/, () => `<style>${css}</style>`)
       .replace(/<script type="module" src="app\.js"><\/script>/, () => `<script type="module">${js}</script>`);
     if (/href="style\.css"|src="app\.js"/.test(one)) throw new Error('single-file inlining failed');
-    writeFileSync(join(dist, INFO.slug + '.html'), one);
+    writeFileSync(join(dist, INFO.slug + '.html'), withLicenses(one));
   }
+  // Third-party licences travel with every copy: a file in dist/web (so the zip and the desktop resources carry it).
+  for (const [src, name] of LICENSE_FILES) if (existsSync(join(root, src))) cpSync(join(root, src), join(web, name));
   rmSync(join(dist, '.stage'), { recursive: true, force: true });
   const files = [];
   for (const f of ['web/index.html', 'web/app.js', 'web/style.css', INFO.slug + '.html']) {

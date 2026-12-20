@@ -1,6 +1,6 @@
 ---
 status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (all pushed)
-next: playtest feel (jump/slash tuning, audio mix by ear); bundle Press Start 2P
+next: playtest feel (jump/slash tuning, audio mix by ear)
 depends: [game-factory (scaffold, character-kit humanoid rig, tools/sprites.mjs), raw-specs]
 ---
 
@@ -50,7 +50,7 @@ After decisions, from `..` (web example): `/home/bill/src/fun/game-factory/bin/f
 - Art: procedural tiles in the @pixel_ruins_action palette and character-kit rigs (Neo from Pallet Runner; new shadow-ninja guard) with rim-light outlines. The generated 5x4 sheet is not used yet.
 - Audio (2026-12-20): audio-kit added; `src/audio/` maps all 11 sim events to SFX/jingles plus a looping Stone Ruins theme. 208 tests + verify + build + smoke:web green on the Linux build host; headless Chrome confirms SFX and the music loop start after a key press, with no console errors. The mix has not been heard by a person yet.
 - Painted Neo (2026-12-20): the 5x4 sheet is keyed, sliced and embedded (`?gfx=32bit` or Options → Neo art → Painted sheet). It is the default (settings gfx '32bit'); the pixel rig stays as an option. Row 4: frames 15→16 (golden item raise/cast) play for 0.36 s on potion use, detected render-side from a vial count drop; frame 17 is the hurt pose; 18 is the victory pose (level won); 19 is a crouch (Down held while standing, via the visual-only `snapshot().player.crouch`). The sheet adds ~90 KB to the single-file build (now 223 KB). 220 tests + gates green on the Linux build host; screenshots checked.
-- Known gaps: Press Start 2P isn't bundled (falls back to monospace).
+- HUD font (2026-12-20): Press Start 2P bundled as "Shinobi Pixel" (ASCII subset, renamed per OFL RFN, 2.2 KB WOFF2 inlined as a data URL; OFL text ships as dist/web/OFL-font.txt (zip + desktop resources) and as an inert text block in the single file; `tools/fonts/build-hud-font.py`, `src/render/hud-font.js`). COMBO moved right of the vial slots and the slot labels/counts drawn at 8 px so the wider font doesn't overlap.
 
 ## Upstream: art-kit sheet slicing (2026-12-20, DONE)
 

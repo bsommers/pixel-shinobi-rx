@@ -26,3 +26,7 @@ Scaffolded by `game-factory new --web`. `npm start` serves the game (port 4781),
 
 - Kits: art,character. Catalogue and API: `docs/KITS.md`. Reuse a kit before writing a new system.
 - Not sure what exists? `../../game-factory/bin/factory guide route "<goal>" --json` ranks skills, capabilities, kits and assets. `AGENTS.md` has the full loop.
+
+## Third-party assets
+
+- HUD font "Shinobi Pixel" is a modified (ASCII subset, renamed) version of [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), Copyright 2012 The Press Start 2P Project Authors, licensed under the SIL Open Font License 1.1: see `assets/fonts/OFL.txt`. The OFL covers the font only; the rest of the game is Apache-2.0.

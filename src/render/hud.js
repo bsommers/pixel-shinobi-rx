@@ -1,8 +1,9 @@
 // HUD from the Level 1-2 mockup (raw-specs README): top-left NEO portrait, segmented red health, cyan energy, red/blue vial slots,
 // COMBO xN; top-right level label and minimap. Screen-space, drawn after the world.
 import { PALETTE as P, TUNING as T } from '../core/defs.js';
+import { hudFont } from './hud-font.js';
 
-const FONT = (px) => `bold ${px}px "Press Start 2P", ui-monospace, monospace`; // the spec font if installed, else monospace
+const FONT = hudFont; // bundled Shinobi Pixel (Press Start 2P subset), monospace until it loads
 
 function frame(g, x, y, w, h) {
   g.fillStyle = 'rgba(12,16,22,0.82)'; g.fillRect(x, y, w, h);
@@ -33,13 +34,13 @@ export function drawHud(g, { W, s, map, time, title, portrait }) {
     const x = 96 + i * 38;
     frame(g, x, 76, 32, 32);
     g.globalAlpha = n > 0 ? 1 : 0.3; vial(g, x + 16, 92, kind, 1.2); g.globalAlpha = 1;
-    g.font = FONT(10); g.fillStyle = P.paper; g.fillText(String(n), x + 24, 96);
-    g.fillStyle = '#8a96a3'; g.fillText(key, x + 4, 79);
+    g.font = FONT(8); g.fillStyle = P.paper; g.fillText(String(n), x + 23, 98); // 8 px: the pixel font's native size fits inside the slot
+    g.fillStyle = '#8a96a3'; g.fillText(key, x + 3, 79);
   }
-  // combo + score
+  // combo (right of the vial slots: the pixel font is too wide for the portrait column) + score
   if (s.combo >= 2) {
     g.globalAlpha = Math.min(1, s.comboT / 0.4); g.fillStyle = P.amber; g.font = FONT(13);
-    g.fillText(`COMBO x${s.combo}`, 16, 92 + Math.round(Math.sin(time * 18) * (s.comboT > T.comboWindow - 0.2 ? 2 : 0)));
+    g.fillText(`COMBO x${s.combo}`, 176, 86 + Math.round(Math.sin(time * 18) * (s.comboT > T.comboWindow - 0.2 ? 2 : 0)));
     g.globalAlpha = 1;
   }
   g.fillStyle = '#8a96a3'; g.font = FONT(10); g.fillText(`SCORE ${String(s.score).padStart(6, '0')}`, 16, 118);
