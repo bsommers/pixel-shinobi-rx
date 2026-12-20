@@ -6,7 +6,7 @@ The sim is pure and deterministic. The renderer only reads it. Levels are data. 
 |---|---|
 | `src/core/defs.js` | `DT` (1/60), `TUNING` (movement, combat, guard AI), `PALETTE` (@pixel_ruins_action), `TILE_PX` |
 | `src/levels/level.js` | Tile legend, `parseLevel(def)` (static map: `solid/oneway/spike/at`, spawn, goal, pickups), `validateLevel` (run by `tools/validate-level.mjs`) |
-| `src/levels/level01.{json,js}` | Level 1-2: Stone Ruins. **Generated** by `tools/levels/build-level01.mjs`, so edit that and rerun it. |
+| `src/levels/level01.{json,js}` | Level 1-2: Stone Ruins, 148x18 tiles: entry hall, stairs, guarded terrace with a spike pit, wisp, lower gallery, spike-moat crypt on one-way ledges, high terrace (guard, pit), exit hall (wisp, guard, gate). **Generated** by `tools/levels/build-level01.mjs`, so edit that and rerun it. |
 | `src/levels/difficulty.js`, `size.js` | Pure level transforms. Difficulty scales entity hp/speed/count. Size chains a tile level k times. |
 | `src/sim/game.js` | `createGame({seed, level, bus})`. Tile collision with 1-tile step-up, coyote time, jump cut, katana slash, energy, vials, combo, spikes with a checkpoint respawn, guard AI (patrol → alert → chase → windup → strike → recover, plus hurt), wisps. `game.nav(x, y)` is a Dijkstra cost-to-exit field. |
 | `src/sim/autopilot.js` | `createBot({skill, seed})` does a look-ahead over 12 composite inputs plus `policy()`, scored on the nav field. At skill 0 it plays as a novice (no fighting, no pit jumps). |

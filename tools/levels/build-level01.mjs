@@ -6,7 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const W = 72, H = 18;
+const W = 148, H = 18;
 const g = Array.from({ length: H }, () => Array(W).fill('.'));
 const put = (x, y, c) => { g[y][x] = c; };
 const fill = (x0, x1, y0, y1, c = '#') => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); };
@@ -28,14 +28,29 @@ fill(29, 31, 11, 11, '^'); fill(29, 31, 12, 16);
 fill(32, 44, 9, 16); put(41, 8, 'b'); put(35, 5, 'T');
 // crumbling stairs down to the lower gallery
 for (let i = 0; i < 4; i++) fill(45 + i, 45 + i, 10 + i, 16, 'S');
-// F: lower gallery, floor top at row 13; second pit (2 wide); one-way ledge; guard 2; exit gate
+// F: lower gallery, floor top at row 13; second pit (2 wide); one-way ledge; guard 2
 fill(49, 70, 13, 16);
 fill(52, 53, 13, 14, '.'); fill(52, 53, 14, 14, '^');
 fill(56, 59, 11, 11, '=');  put(57, 10, 'r');
 fill(62, 62, 10, 12, 'I'); put(54, 9, 'T'); put(65, 9, 'T');
-put(69, 11, 'D'); put(69, 12, 'D');
+// G: flooded crypt: a spike moat (row 14) crossed on three one-way ledges (row 11); blue vial on the middle one
+fill(71, 86, 15, 16); fill(71, 86, 14, 14, '^');
+fill(72, 74, 11, 11, '='); fill(77, 79, 11, 11, '='); fill(82, 84, 11, 11, '=');
+put(78, 10, 'b'); put(75, 7, 'T'); put(81, 7, 'T');
+// H: hall, floor top at row 13, then stairs up to the high terrace
+fill(87, 94, 13, 16); put(90, 9, 'T');
+for (let i = 0; i < 4; i++) fill(95 + i, 95 + i, 12 - i, 16, 'S');
+// I: high terrace (floor top row 9) with guard 3, broken by a 3-wide spike pit
+fill(99, 111, 9, 16); fill(112, 114, 11, 11, '^'); fill(112, 114, 12, 16); fill(115, 122, 9, 16);
+put(103, 5, 'T'); put(110, 5, 'T'); put(118, 5, 'T');
+// J: crumbling stairs down to the exit hall
+for (let i = 0; i < 4; i++) fill(123 + i, 123 + i, 10 + i, 16, 'S');
+// K: exit hall, floor top at row 13: red vial, a wisp, guard 4 at the gate, iron grates, exit gate
+fill(127, 146, 13, 16); put(130, 12, 'r');
+fill(137, 137, 10, 12, 'I'); fill(143, 143, 10, 12, 'I'); put(133, 9, 'T'); put(141, 9, 'T');
+put(145, 11, 'D'); put(145, 12, 'D');
 // background arches / void pockets for depth (decorative, not solid)
-fill(14, 16, 3, 4, ' '); fill(38, 40, 2, 3, ' ');
+fill(14, 16, 3, 4, ' '); fill(38, 40, 2, 3, ' '); fill(76, 80, 3, 4, ' '); fill(105, 107, 2, 3, ' '); fill(131, 134, 3, 4, ' ');
 
 export const LEVEL01 = {
   id: 'level01',
@@ -47,6 +62,9 @@ export const LEVEL01 = {
     { kind: 'guard', x: 22, y: 9, hp: 3, speed: 2, range: 4, count: 1 },
     { kind: 'wisp', x: 38.5, y: 5.6, speed: 2.6, range: 2.6, count: 1 },
     { kind: 'guard', x: 64, y: 13, hp: 3, speed: 2.2, range: 3, count: 1 },
+    { kind: 'guard', x: 106, y: 9, hp: 3, speed: 2.2, range: 3.5, count: 1 },
+    { kind: 'wisp', x: 134.5, y: 9.6, speed: 2.8, range: 2.4, count: 1 },
+    { kind: 'guard', x: 140, y: 13, hp: 3, speed: 2.4, range: 3, count: 1 },
   ],
 };
 
