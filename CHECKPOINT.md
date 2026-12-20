@@ -1,6 +1,6 @@
 ---
 status: SLICE 1 + AUDIO + PAINTED NEO (default) + POTION POSE 2026-12-20 (all pushed)
-next: push + PR game-factory branch feat/art-kit-sheet-slice (committed, not pushed); after merge, swap the game to the kit slicer; playtest feel (jump/slash tuning, audio mix by ear)
+next: game-factory PR #43 (feat/art-kit-sheet-slice) awaiting review; after merge, swap the game to the kit slicer; playtest feel (jump/slash tuning, audio mix by ear)
 depends: [game-factory (scaffold, character-kit humanoid rig, tools/sprites.mjs), raw-specs]
 ---
 
@@ -54,7 +54,7 @@ After decisions, from `..` (web example): `/home/bill/src/fun/game-factory/bin/f
 
 ## Upstream: art-kit sheet slicing (2026-12-20)
 
-- game-factory branch `feat/art-kit-sheet-slice` (commit bf4c3f5, off origin/main 27ff1fc), in worktree `/datanapps/game-factory-wt-sheet-slice`. Committed locally; NOT pushed, no PR yet. The main game-factory checkout has another session's uncommitted asset-library work; it was left alone.
+- game-factory branch `feat/art-kit-sheet-slice` (commit bf4c3f5, off origin/main 27ff1fc), in worktree `/datanapps/game-factory-wt-sheet-slice`. Pushed; PR https://github.com/bsommers/game-factory/pull/43 (open). The main game-factory checkout has another session's uncommitted asset-library work; it was left alone.
 - Adds `templates/web-project/src/kits/art-kit/slice.js`: the same primitives as `tools/sprites/sheet-slice.mjs`, plus `sliceSheet` (key, detect, pivot, scale, harden, rim in one call; matches build-neo-sheet's px/py) and `shelfAtlas` (PixBuf atlas + pivots), and `rgbaToPixBuf`/`pixBufToRgba`. The kit index re-exports them with collision-free names (`cropRgba`, `downscaleRgba`, `trimFrame`, `opaqueRuns`, `mergeRuns`) because docs-kit already exports `trim`. Tests were added to the template art-kit test (33 kit tests pass); `docs/KITS.md` section; CHANGELOG.
 - Factory suite on the Linux build host: 579 pass, 16 skipped, and 1 failure: `hygiene: no .pyc tracked`, which needs `.git` and the rsync copy has none. That test passes locally in the worktree.
 - After merge: copy the kit's `slice.js` into this game (`kits.add` is additive only, so copy or re-add art-kit by hand), point `build-neo-sheet.mjs` at `sliceSheet`/`shelfAtlas`, then delete `tools/sprites/sheet-slice.mjs` and move its test.
