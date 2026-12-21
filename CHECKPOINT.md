@@ -25,7 +25,7 @@ Third game in the hub: **Pixel Shinobi Rx**, a 2D side-scrolling pixel-art ninja
 | Audio | audio-kit: all 11 sim events mapped to SFX/jingles + a looping Stone Ruins theme | headless Chrome confirmed playback earlier; **nobody has listened to the mix yet** |
 | HUD font | Press Start 2P bundled as "Shinobi Pixel" (ASCII subset, renamed because the OFL reserves the name for unmodified copies; 2.2 KB WOFF2). The OFL text ships as `dist/web/OFL-font.txt` (web zip + desktop resources) and as an inert text block in the single-file HTML. COMBO sits right of the vial slots | `test/render/hud-font.test.mjs`; screenshots of the HUD and win banner show no overlaps |
 | Upstream | the sheet slicer now lives in game-factory art-kit: PR #43 squash-merged as `883730d` (CI 6/6 green); remote branch deleted | `gh pr view 43` in game-factory → MERGED |
-| Gates (last run, castle work) | 242 tests (check-imports 50 files clean), verify (level01 + level02 botplay 5/5, menu click-through), build (249.5 KB single file), smoke:web: all green, run locally. Not rerun this session: package (linux) and smoke:desktop (last green at 32edc0a). | ran **locally**: the build host stopped answering ssh (both IPv4 and IPv6) partway through the font work. Everything before that ran on the build host |
+| Gates (last run, ebfd196) | check-imports 50 files clean; 242/242 tests; verify (level01 + level02 botplay, menu click-through); build (249.5 KB single file); smoke:web; package (linux, 1.15 MB); smoke:desktop: all green | ran on the build host (back online). Level02 bot: skill 1 cleared 10/10 (~19 s), skill 0 cleared 0/5 |
 
 ## Failed / blocked
 
