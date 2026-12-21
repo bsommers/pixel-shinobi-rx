@@ -135,7 +135,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       g.fillStyle = vg; g.fillRect(0, 0, W, H);
       if (extra.hurtFlash > 0) { g.fillStyle = `rgba(216,50,60,${0.35 * extra.hurtFlash})`; g.fillRect(0, 0, W, H); }
 
-      drawHud(g, { W, H, s, map, time, title: extra.title ?? 'Level 1-2: Stone Ruins', portrait: cast?.neo.right.idle[0] });
+      drawHud(g, { W, H, s, map, time, title: extra.title ?? 'Level 1-2: Stone Ruins', hasNext: !!extra.hasNext, portrait: cast?.neo.right.idle[0] });
     },
   };
 

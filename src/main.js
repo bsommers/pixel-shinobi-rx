@@ -1,5 +1,5 @@
 // Entry point: menu -> Pixel Shinobi Rx sim (src/sim) drawn by src/render on the canvas (see ARCHITECTURE.md).
-// Smoke convention (docs/BOTPLAY.md): `?autostart=1[&seed=N][&bot=1][&diff=hard][&size=2]` skips the menu and starts at once, and every
+// Smoke convention (docs/BOTPLAY.md): `?autostart=1[&seed=N][&bot=1][&diff=hard][&size=2][&level=level02]` skips the menu and starts at once, and every
 // running game is published as `window.__game` = { t, ticks, outcome, seed, snapshot() } so tools/smoke_web.sh can assert the sim advanced.
 // menu:begin
 import { createStartMenu, DEFAULT_OPTIONS } from './ui/startmenu.js';
@@ -10,6 +10,7 @@ import { createBus } from './core/events.js';
 import { DT } from './core/defs.js';
 import { createTouch } from './ui/touch.js';
 import { createGame, DEFAULT_LEVEL } from './sim/game.js';
+import { levelById, nextLevel } from './levels/index.js';
 import { createBot } from './sim/autopilot.js';
 import { createRenderer } from './render/draw.js';
 import { loadHudFont } from './render/hud-font.js';
@@ -23,7 +24,8 @@ const autostart = params.get('autostart') === '1';
 const seedParam = Number(params.get('seed'));
 
 let settings = loadSettings();
-let game = null, bot = null, seed = 1, started = false, acc = 0, last = 0, title = DEFAULT_LEVEL.title, hurtFlash = 0, jumpHold = 0;
+let current = levelById(params.get('level')) ?? DEFAULT_LEVEL; // ?level=level02 jumps straight to a stage; winning offers the next one
+let game = null, bot = null, seed = 1, started = false, acc = 0, last = 0, title = current.title, hurtFlash = 0, jumpHold = 0;
 let menu = null; // start/pause menu handle (see docs/MENU.md); stays null without a menu
 const keys = new Set();
 // touch: left half = move stick, right half held = slash; buttons are one-shot taps
@@ -46,7 +48,8 @@ function publish(gm, sd) {
 
 function startGame(opts = {}) {
   seed = Number.isFinite(opts.seed) && opts.seed > 0 ? opts.seed : (Date.now() % 100000) + 1;
-  const level = applyDifficulty(applySize(DEFAULT_LEVEL, opts.size ?? settings.size), opts.diff ?? settings.difficulty);
+  if (opts.level) current = opts.level;
+  const level = applyDifficulty(applySize(current, opts.size ?? settings.size), opts.diff ?? settings.difficulty);
   game = createGame({ seed, level, bus }); title = level.title ?? title; renderer.reset();
   bot = opts.bot ? createBot({ skill: 1, seed }) : null;
   acc = 0; started = true;
@@ -71,7 +74,7 @@ function input() {
 }
 
 function draw(dt) {
-  renderer.draw(game, dt, { title, hurtFlash });
+  renderer.draw(game, dt, { title, hurtFlash, hasNext: !!nextLevel(current) });
   if (!game) { g2.fillStyle = '#F59E2D'; g2.font = 'bold 32px monospace'; g2.fillText('Pixel Shinobi Rx', 40, 80); }
 }
 
@@ -95,7 +98,14 @@ addEventListener('keydown', (e) => {
   else if (menu && (e.key === 'p' || e.key === 'P')) menu.toggle();
 // menu:end
   if ((e.key === 'r' || e.key === 'R') && started) startGame({ seed });
+  else if (e.key === 'Enter') goNext();
 });
+// After a win the banner offers the next stage (Enter or a tap on the canvas); R replays the current one.
+function goNext() {
+  const next = game?.outcome?.win && !(menu && menu.isOpen) ? nextLevel(current) : null;
+  if (next) startGame({ seed, level: next, bot: !!bot });
+}
+addEventListener('pointerdown', goNext);
 addEventListener('keyup', (e) => keys.delete(e.key));
 
 if (autostart) {

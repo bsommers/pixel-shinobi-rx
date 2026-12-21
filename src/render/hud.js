@@ -10,7 +10,7 @@ function frame(g, x, y, w, h) {
   g.strokeStyle = P.slate; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2);
 }
 
-export function drawHud(g, { W, s, map, time, title, portrait }) {
+export function drawHud(g, { W, s, map, time, title, portrait, hasNext = false }) {
   const p = s.player;
   // portrait
   frame(g, 16, 16, 68, 68);
@@ -64,8 +64,8 @@ export function drawHud(g, { W, s, map, time, title, portrait }) {
     g.textAlign = 'center'; g.font = FONT(24); g.fillStyle = win ? P.amber : P.hpRed;
     g.fillText(win ? 'STAGE CLEAR' : 'NEO HAS FALLEN', W / 2, 224);
     g.font = FONT(12); g.fillStyle = P.paper;
-    g.fillText(win ? `SCORE ${s.score}   TAKEDOWNS ${s.takedowns}   TIME ${s.t.toFixed(1)}s` : 'the ruins keep their secrets', W / 2, 264);
-    g.fillStyle = '#8a96a3'; g.fillText('press R to play again', W / 2, 290);
+    g.fillText(win ? `SCORE ${s.score}   TAKEDOWNS ${s.takedowns}   TIME ${s.t.toFixed(1)}s` : map.biome === 'castle-night' ? 'the castle keeps its secrets' : 'the ruins keep their secrets', W / 2, 264);
+    g.fillStyle = '#8a96a3'; g.fillText(win && hasNext ? 'ENTER or tap: next stage   R: replay' : 'press R to play again', W / 2, 290);
     g.textAlign = 'left';
   }
   g.textBaseline = 'alphabetic';
