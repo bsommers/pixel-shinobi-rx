@@ -3,6 +3,7 @@
 // Without OffscreenCanvas/ImageData (Node tests) it draws plain rectangles only, so main.js runs headless against a stub canvas.
 import { TILE_PX, PALETTE as P, TUNING as T } from '../core/defs.js';
 import { paintLevel, torches } from './tiles.js';
+import { paintSky, paintMoon } from './castle.js';
 import { buildCast, SPRITE_W, SPRITE_H, FOOT_ROW } from './sprites.js';
 import { createFacingView } from '../kits/character-kit/humanoid.js';
 import { drawHud, vial } from './hud.js';
@@ -10,6 +11,7 @@ import { createNeoSheet } from './neo-sheet.js';
 
 export const ZOOM = 2;
 const U = TILE_PX * ZOOM; // screen px per tile
+const SKY_PARALLAX = 0.3; // the castle night sky scrolls at 30% of the camera
 const CAN = typeof OffscreenCanvas === 'function' && typeof ImageData === 'function';
 
 function toCanvas(pb) {
@@ -34,7 +36,15 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
   }
   function layerFor(map) {
     let l = levelCache.get(map);
-    if (!l) { l = { img: CAN ? toCanvas(paintLevel(map)) : null, torches: torches(map) }; levelCache.set(map, l); }
+    if (!l) {
+      const castle = map.biome === 'castle-night';
+      l = { castle, img: CAN ? toCanvas(paintLevel(map, { sky: false })) : null, torches: torches(map), sky: null };
+      if (castle && CAN) { // parallax backdrop: as wide as the screen plus the 30% of the level the camera will travel
+        const sw = Math.ceil((map.W * TILE_PX - canvas.width / ZOOM) * SKY_PARALLAX + canvas.width / ZOOM) + 2;
+        l.sky = { img: toCanvas(paintSky(sw, map.H * TILE_PX)), w: sw, h: map.H * TILE_PX, moon: toCanvas(paintMoon()) };
+      }
+      levelCache.set(map, l);
+    }
     return l;
   }
   function viewFor(key) { let v = views.get(key); if (!v) { v = createFacingView(); views.set(key, v); } return v; }
@@ -84,6 +94,8 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       cam = cam ? { x: cam.x + (tx - cam.x) * Math.min(1, dt * 6), y: cam.y + (ty - cam.y) * Math.min(1, dt * 4) } : { x: tx, y: ty };
       const ox = -Math.round(cam.x), oy = -Math.round(cam.y), X = (x) => x * U + ox, Y = (y) => y * U + oy;
 
+      if (layer.sky) g.drawImage(layer.sky.img, Math.round(ox * SKY_PARALLAX), Math.round(oy * SKY_PARALLAX), layer.sky.w * ZOOM, layer.sky.h * ZOOM);
+      if (layer.sky) g.drawImage(layer.sky.moon, Math.round(W * 0.42), 96, 48 * ZOOM, 48 * ZOOM); // fixed to the screen
       g.drawImage(layer.img, ox, oy, lw, lh);
 
       // exit glow
@@ -119,7 +131,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
         g.fillStyle = '#e6fbff'; g.beginPath(); g.arc(wx, wy, 5 + Math.sin(time * 8) * 1.2, 0, Math.PI * 2); g.fill();
       }
       // lighting: cool darkness, warm torch pools, vignette
-      g.fillStyle = 'rgba(8,12,20,0.38)'; g.fillRect(0, 0, W, H);
+      g.fillStyle = layer.castle ? 'rgba(6,10,34,0.16)' : 'rgba(8,12,20,0.38)'; g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'lighter';
       for (const t of layer.torches) {
         const fx = X(t.x), fy = Y(t.y), fl = 0.85 + 0.15 * Math.sin(time * 11 + t.x * 7) * Math.sin(time * 7.3 + t.x);
@@ -129,7 +141,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       }
       glow(X(p.x), Y(p.y) - 0.9 * U, 3 * U, 'rgba(124,160,200,A)', 0.07); // faint rim light around Neo
       g.globalCompositeOperation = 'source-over';
-      for (const t of layer.torches) flame(X(t.x), Y(t.y));
+      if (!layer.castle) for (const t of layer.torches) flame(X(t.x), Y(t.y)); // castle lanterns are painted paper; only their glow is dynamic
       const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
       vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
       g.fillStyle = vg; g.fillRect(0, 0, W, H);

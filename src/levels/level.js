@@ -12,6 +12,12 @@ export const ENTITY_KINDS = Object.freeze(['guard', 'wisp']);
 
 const SOLID = new Set(['#', 'S']);
 
+/** What a marker tile (N, r, b) leaves behind: the backdrop of its left, right, upper or lower neighbour ('.' wall or ' ' open sky), else '.'. */
+function backdrop(cell, c, r) {
+  for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const ch = cell[r + dr]?.[c + dc]; if (ch === '.' || ch === ' ') return ch; }
+  return '.';
+}
+
 /** Static, per-level map data shared by every clone of a game: never mutated after parse. */
 export function parseLevel(def = {}) {
   let rows = Array.isArray(def.tiles) && def.tiles.length ? def.tiles.map(String) : null;
@@ -30,9 +36,9 @@ export function parseLevel(def = {}) {
   const doors = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const ch = cell[r][c];
-    if (ch === 'N') { spawn ??= { x: c + 0.5, y: r + 1 }; cell[r][c] = '.'; }
+    if (ch === 'N') { spawn ??= { x: c + 0.5, y: r + 1 }; cell[r][c] = backdrop(cell, c, r); }
     else if (ch === 'D') doors.push({ c, r });
-    else if (ch === 'r' || ch === 'b') { pickups.push({ kind: ch === 'r' ? 'red' : 'blue', x: c + 0.5, y: r + 0.5 }); cell[r][c] = '.'; }
+    else if (ch === 'r' || ch === 'b') { pickups.push({ kind: ch === 'r' ? 'red' : 'blue', x: c + 0.5, y: r + 0.5 }); cell[r][c] = backdrop(cell, c, r); }
   }
   if (doors.length) { const top = Math.min(...doors.map((d) => d.r)), bot = Math.max(...doors.map((d) => d.r)); goal ??= { x: doors[0].c + 0.5, y: (top + bot + 1) / 2 }; }
   spawn ??= { x: 1.5, y: H - 1 };

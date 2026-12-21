@@ -50,8 +50,8 @@ put(111, 8, 'T'); put(118, 8, 'T'); put(122, 8, 'T');
 torii(116, 5, 4);
 // I: steps down to the exit court, floor top at row 13: red vial, a wisp, guard 4 at the gate, exit gate
 fill(125, 128, 9, 12, '.'); stairsDown(125, 10);
-fill(129, 138, 13, 16); fill(129, 138, 9, 12, '.'); put(131, 12, 'r'); put(131, 8, 'T'); put(135, 8, 'T');
-fill(134, 134, 10, 12, 'I'); fill(134, 134, 10, 10, 'I');
+fill(129, 138, 13, 16); fill(129, 138, 9, 12, '.'); put(130, 12, 'r'); put(131, 8, 'T'); put(135, 8, 'T');
+torii(131, 9, 4);
 put(137, 11, 'D'); put(137, 12, 'D');
 
 export const LEVEL02 = {
