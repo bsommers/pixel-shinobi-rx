@@ -1,21 +1,23 @@
-// Level registry and progression order (src/levels/index.js), the R roof tile, and the castle level's data.
+// Level registry and progression order (src/levels/index.js), the R roof tile, and the castle and bamboo levels' data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { LEVELS, levelById, nextLevel } from '../../src/levels/index.js';
 import { LEVEL02 } from '../../src/levels/level02.js';
+import { LEVEL03 } from '../../src/levels/level03.js';
 import { parseLevel, validateLevel, TILE_LEGEND } from '../../src/levels/level.js';
 import { createGame } from '../../src/sim/game.js';
 import { applySize } from '../../src/levels/size.js';
 import { DT } from '../../src/core/defs.js';
 
 test('registry: ordered list, lookup by id, next stage after a win', () => {
-  assert.deepEqual(LEVELS.map((l) => l.id), ['level01', 'level02']);
-  assert.equal(levelById('level02'), LEVEL02);
+  assert.deepEqual(LEVELS.map((l) => l.id), ['level01', 'level02', 'level03']);
+  assert.equal(levelById('level02'), LEVEL02); assert.equal(levelById('level03'), LEVEL03);
   assert.equal(levelById('nope'), null);
   assert.equal(nextLevel('level01').id, 'level02');
   assert.equal(nextLevel(LEVELS[0]).id, 'level02', 'accepts a level object too');
-  assert.equal(nextLevel('level02'), null, 'no stage after the last');
+  assert.equal(nextLevel('level02').id, 'level03');
+  assert.equal(nextLevel('level03'), null, 'no stage after the last');
   assert.equal(nextLevel('nope'), null);
   assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length);
 });
@@ -62,6 +64,34 @@ test('level02 is clearable: the lookahead bot wins >=8/10 seeds, the beeline bot
   const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const wins = (skill) => seeds.filter((seed) => {
     const g = createGame({ seed, level: LEVEL02 }), bot = createBot({ skill, seed });
+    for (let i = 0; i < 90 / DT && !g.outcome; i++) g.update(DT, bot.decide(g));
+    return g.outcome?.win;
+  }).length;
+  assert.ok(wins(1) >= 8, 'skill 1 clears >=80%');
+  assert.ok(wins(0) < 10, 'skill 0 does not clear everything');
+});
+
+test('level03.json and level03.js are the same data and the level validates', () => {
+  const json = JSON.parse(fs.readFileSync(new URL('../../src/levels/level03.json', import.meta.url), 'utf8'));
+  assert.deepEqual(JSON.parse(JSON.stringify(LEVEL03)), json);
+  assert.deepEqual(validateLevel(json), { ok: true, errors: [] });
+  assert.equal(json.biome, 'bamboo-night'); assert.equal(parseLevel(LEVEL03).biome, 'bamboo-night');
+  const rows = json.tiles, all = rows.join(''); assert.ok(rows.every((r) => r.length === rows[0].length));
+  assert.ok(all.includes('R') && all.includes('=') && all.includes('^') && all.includes('I'), 'shrine roofs, walkways, stakes, torii');
+  assert.equal(rows[0].replaceAll('#', '').replaceAll(' ', ''), '', 'outdoor: the top row is open grove between the end walls');
+});
+
+test('level03 chains with the size transform (end walls, one spawn, one gate)', () => {
+  const big = applySize(LEVEL03, 2), t = big.tiles.join('');
+  assert.equal((t.match(/N/g) ?? []).length, 1); assert.equal(validateLevel(big).ok, true);
+  assert.equal(big.tiles[0].length, 2 * (LEVEL03.tiles[0].length - 2) + 2);
+});
+
+test('level03 is clearable: the lookahead bot wins >=8/10 seeds, the beeline bot (skill 0) does not win them all', async () => {
+  const { createBot } = await import('../../src/sim/autopilot.js');
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const wins = (skill) => seeds.filter((seed) => {
+    const g = createGame({ seed, level: LEVEL03 }), bot = createBot({ skill, seed });
     for (let i = 0; i < 90 / DT && !g.outcome; i++) g.update(DT, bot.decide(g));
     return g.outcome?.win;
   }).length;

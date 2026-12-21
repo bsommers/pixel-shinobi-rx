@@ -1,8 +1,9 @@
 // The level order, in one place. Browser code imports levels as modules (no fetch: the single-file build has none); Node tools read the .json twins.
 import { LEVEL01 } from './level01.js';
 import { LEVEL02 } from './level02.js';
+import { LEVEL03 } from './level03.js';
 
-export const LEVELS = Object.freeze([LEVEL01, LEVEL02]);
+export const LEVELS = Object.freeze([LEVEL01, LEVEL02, LEVEL03]);
 
 /** The level with this id, or null. */
 export const levelById = (id) => LEVELS.find((l) => l.id === id) ?? null;
