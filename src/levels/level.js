@@ -6,7 +6,7 @@
 export const TILE_LEGEND = Object.freeze({
   '#': 'stone (solid)', S: 'stair block (solid)', '=': 'one-way ledge', '^': 'spikes (hazard)',
   '.': 'ruin wall (background)', ' ': 'dark void (background)', T: 'torch (background)', I: 'iron grate (background)',
-  N: 'Neo spawn (feet on the tile below)', D: 'exit gate (goal, 2 tiles tall)', r: 'red vial pickup', b: 'blue vial pickup',
+  R: 'kawara roof (one-way, castle)', N: 'Neo spawn (feet on the tile below)', D: 'exit gate (goal, 2 tiles tall)', r: 'red vial pickup', b: 'blue vial pickup',
 });
 export const ENTITY_KINDS = Object.freeze(['guard', 'wisp']);
 
@@ -40,9 +40,10 @@ export function parseLevel(def = {}) {
   const at = (c, r) => (r < 0 || r >= H || c < 0 || c >= W ? '#' : cell[r][c]);
   return {
     W, H, cell, spawn, goal, pickups,
+    biome: def.biome ?? 'stone-ruins',
     at,
     solid: (c, r) => SOLID.has(at(c, r)),
-    oneway: (c, r) => at(c, r) === '=',
+    oneway: (c, r) => { const ch = at(c, r); return ch === '=' || ch === 'R'; },
     spike: (c, r) => at(c, r) === '^',
   };
 }
