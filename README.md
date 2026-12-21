@@ -4,7 +4,9 @@
 
 A 2D side-scrolling pixel-art ninja stealth/action platformer. Neo slips through **Level 1-2: Stone Ruins**: mossy terraces,
 stairs, spike pits, a flooded crypt crossed on ledges, drifting spirit wisps and four shadow-ninja guards, with torchlight and a retro HUD (portrait, segmented health,
-energy, red/blue vials, combo, minimap). Web Canvas2D, no dependencies; `npm run build` makes a single ~230 KB HTML file.
+energy, red/blue vials, combo, minimap). Clear it and the banner offers **Level 2-1: Japanese Castle**
+(Enter or tap): a night-time outdoor stage of mossy ishigaki ramparts, a curved red bridge over a spiked moat, walkable kawara
+roofs, torii and paper lanterns under a starry sky with a moonlit keep. `?level=level02` jumps straight there. Web Canvas2D, no dependencies; `npm run build` makes a single ~230 KB HTML file.
 
 | Keys | Action |
 |---|---|
@@ -14,6 +16,7 @@ energy, red/blue vials, combo, minimap). Web Canvas2D, no dependencies; `npm run
 | S / Down | Drop through ledges |
 | Q / E | Red vial (+2 hp) / blue vial (full energy) |
 | R, Esc / P | Restart, pause |
+| Enter / tap (after a win) | Next stage |
 
 Stealth: a guard's amber cone is what it sees. Slash an unaware guard from behind for a silent takedown; once alerted it
 telegraphs each strike with a `!`. Touch: left half = move stick, hold the right half to slash, JUMP / SLASH / HP / EN buttons.
