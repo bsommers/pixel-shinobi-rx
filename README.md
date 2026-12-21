@@ -6,7 +6,9 @@ A 2D side-scrolling pixel-art ninja stealth/action platformer. Neo slips through
 stairs, spike pits, a flooded crypt crossed on ledges, drifting spirit wisps and four shadow-ninja guards, with torchlight and a retro HUD (portrait, segmented health,
 energy, red/blue vials, combo, minimap). Clear it and the banner offers **Level 2-1: Japanese Castle**
 (Enter or tap): a night-time outdoor stage of mossy ishigaki ramparts, a curved red bridge over a spiked moat, walkable kawara
-roofs, torii and paper lanterns under a starry sky with a moonlit keep. `?level=level02` jumps straight there. Web Canvas2D, no dependencies; `npm run build` makes a single ~230 KB HTML file.
+roofs, torii and paper lanterns under a starry sky with a moonlit keep. After it comes **Level 3-1: Bamboo Forest**: moonlit
+bamboo groves, mossy stone terraces, rope walkways over pits of sharpened bamboo, small shrines whose roofs you can stand on, torii and
+stone lanterns. `?level=level02` or `?level=level03` jumps straight to a stage. Web Canvas2D, no dependencies; `npm run build` makes a single ~260 KB HTML file.
 
 | Keys | Action |
 |---|---|
