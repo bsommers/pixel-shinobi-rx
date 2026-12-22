@@ -1,6 +1,6 @@
 ---
-status: COMPLETE (slice 1 + Castle 2-1 + Bamboo 3-1 + Swamp 4-1, all four biomes in the spec): paused for a human playtest; the swamp commits are local
-next: `npm start`, play http://localhost:4781 with `?level=level02` through `?level=level04`; judge the art and feel; push the swamp commits
+status: COMPLETE (four biomes + a theme for each biome): paused for a human playtest and listen; the music commit is local
+next: `npm start`, play and listen at http://localhost:4781 with `?level=level01` through `?level=level04`; or play the previews in out/audio/*.wav
 depends: [game-factory (scaffold, art-kit incl. sheet slicing, character-kit, audio-kit), raw-specs]
 ---
 
@@ -24,10 +24,10 @@ Third game in the hub: **Pixel Shinobi Rx**, a 2D side-scrolling pixel-art ninja
 | Misty Swamp biome (Level 4-1) | `level04` 150x18 outdoor, `biome: 'swamp-night'`: water is `^` (two rows on a stone bed). A landing, stepping stones (wisp), a shrine terrace, a broken boardwalk (wisp), a ruined-wall walkway, a bog with a stilted roof, rising boardwalks up to a willow-ruin plateau (torii, wisp), a stair down, the exit marsh (wisp, gate guard). 7 guards, 4 wisps. `src/render/swamp.js` reuses the bamboo painters (bamboo pixels pinned first) and adds water, pilings, burning braziers (`flame: true`), reeds, cattails, willows and a swamp sky. Plan: `docs/plans/swamp-biome.md` | `botplay --level level04 --seeds 1..10`: skill 1 10/10, skill 0 0/10, hard and insane 10/10; shots `out/shots/l4-*.png` |
 | Mechanics | run, jump (coyote, jump cut), 1-tile step-up, katana slash (energy), silent takedown from behind, red/blue vials, combo, spikes with a respawn at the last safe ground, guards (patrol → alert → chase → windup → strike), wisps | `test/sim/` |
 | Art | procedural tiles plus the painted 5x4 Neo sheet (default, `settings.gfx '32bit'`; the pixel rig is an option). Sheet frames 15/16 play on potion use, 17 is hurt, 18 is victory, 19 is crouch. `tools/sprites/build-neo-sheet.mjs` now uses art-kit `sliceSheet`/`shelfAtlas` | output was byte-identical after the swap (commit 692c9e1) |
-| Audio | audio-kit: all 11 sim events mapped to SFX/jingles + a looping Stone Ruins theme | headless Chrome confirmed playback earlier; **nobody has listened to the mix yet** |
+| Audio | audio-kit: all 11 sim events mapped to SFX/jingles; one looping theme per biome (ruins 112 bpm, castle 96, bamboo 84, swamp 76; loudness within ~1.5 dB, rms 0.11-0.14), switched by `audio.setState(state, biome)`. Previews: `node tools/audio/preview-music.mjs` → `out/audio/*.wav` (git-ignored) | headless Chrome confirmed playback earlier; **nobody has listened to the mix yet** |
 | HUD font | Press Start 2P bundled as "Shinobi Pixel" (ASCII subset, renamed because the OFL reserves the name for unmodified copies; 2.2 KB WOFF2). The OFL text ships as `dist/web/OFL-font.txt` (web zip + desktop resources) and as an inert text block in the single-file HTML. COMBO sits right of the vial slots | `test/render/hud-font.test.mjs`; screenshots of the HUD and win banner show no overlaps |
 | Upstream | the sheet slicer now lives in game-factory art-kit: PR #43 squash-merged as `883730d` (CI 6/6 green); remote branch deleted | `gh pr view 43` in game-factory → MERGED |
-| Gates (last run, swamp work) | check-imports 54 files clean; 260/260 tests; verify (level01-04 botplay 5/5 each, menu click-through); build (271.2 KB single file); smoke:web; package (linux, 1.16 MB); smoke:desktop: all green | ran on the build host 2026-12-21 |
+| Gates (last run, biome music) | check-imports 54 files clean; 263/263 tests; verify (level01-04 botplay, menu click-through); build (273.2 KB single file); smoke:web; package (linux, 1.16 MB); smoke:desktop: all green | ran on the build host 2026-12-21 |
 
 ## Failed / blocked
 

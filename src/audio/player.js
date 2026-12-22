@@ -63,8 +63,11 @@ export function createAudio({ getSettings = () => ({}), AudioCtx = globalThis.Au
       lastAt.set(name, now); play(buffers.sfx[name], buses.sfx);
     },
     jingle(name) { if (buffers?.jingle[name]) { stopMusic(); play(buffers.jingle[name], buses.music); } },
-    /** Game state ('menu' | 'play' | 'over') -> switch music when the mapped track changes. */
-    setState(state) { const t = st.changed(state); if (t !== undefined) startMusic(t); else if (ctx && track && !musicSrc && buffers) startMusic(track); },
+    /** Game state ('menu' | 'play' | 'over') and the stage's biome -> switch music when the mapped track changes. */
+    setState(state, biome) {
+      const key = state === 'play' && biome && Object.hasOwn(SOUNDTRACK, 'play:' + biome) ? 'play:' + biome : state;
+      const t = st.changed(key); if (t !== undefined) startMusic(t); else if (ctx && track && !musicSrc && buffers) startMusic(track);
+    },
     /** Route every mapped sim event on a bus (src/core/events.js) to a sound. */
     attach(bus) {
       for (const [ev, name] of Object.entries(EVENT_SFX)) bus.on(ev, () => api.sfx(name));

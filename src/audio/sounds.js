@@ -72,6 +72,104 @@ export const JINGLES = {
   lose: jingle('A4:3 G4:3 Eb4:3 D4:7', { bpm: 116, vel: 0.24 }),
 };
 
-/** Game state -> music track (null = silence). Used with audio-kit soundtrack(). */
-export const SOUNDTRACK = { menu: 'ruins', play: 'ruins' };
-export const SONGS = { ruins: RUINS_THEME };
+/** Japanese Castle theme: E in-scale (E F A B C), 8 bars at 96 bpm; a dotted, stately march with a thin koto-like lead and taiko. */
+export const CASTLE_THEME = {
+  name: 'castle',
+  bpm: 96,
+  bars: 8,
+  loop: true,
+  channels: {
+    lead: {
+      wave: 'pulse', duty: 0.125, vel: 0.15, gate: 0.7, sus: 0.4,
+      pat: [
+        'E5:3 E5:1 B5:4 A5:3 F5:1 E5:4',
+        'F5:3 A5:1 B5:4 C6:6 B5:2',
+        'A5:3 F5:1 E5:4 B4:3 C5:1 E5:4',
+        'F5:6 E5:2 E5:8',
+        'E6:3 C6:1 B5:4 A5:3 B5:1 C6:4',
+        'B5:3 A5:1 F5:4 E5:8',
+        'C5:3 E5:1 F5:4 A5:3 B5:1 A5:4',
+        'E5:12 .:4',
+      ],
+    },
+    bass: {
+      wave: 'tri', vel: 0.3, gate: 0.85, sus: 0.7,
+      pat: ['E3:4 E3:4 B2:4 E3:4', 'F3:4 F3:4 C3:4 B2:4', 'A2:4 A2:4 E3:4 A2:4', 'B2:8 E3:8'],
+    },
+  },
+  drums: { vel: 0.32, pat: ['K...k...t.t.k...', 'k...k...t.t.S...'] },
+};
+
+/** Bamboo Forest theme: D yo scale (D E G A B), 8 bars at 84 bpm; a breathy flute line (triangle) over koto arpeggios, light hats. */
+export const BAMBOO_THEME = {
+  name: 'bamboo',
+  bpm: 84,
+  bars: 8,
+  loop: true,
+  channels: {
+    flute: {
+      wave: 'tri', vel: 0.2, gate: 0.92, sus: 0.7,
+      pat: [
+        'A4:6 B4:2 D5:8',
+        'E5:4 D5:4 B4:8',
+        'A4:6 G4:2 E4:4 G4:4',
+        'A4:12 .:4',
+        'D5:6 E5:2 G5:8',
+        'E5:4 D5:2 B4:2 A4:8',
+        'B4:6 A4:2 G4:4 E4:4',
+        'D4:12 .:4',
+      ],
+    },
+    koto: {
+      wave: 'pulse', duty: 0.125, vel: 0.09, gate: 0.35, sus: 0.2,
+      pat: [
+        'D4:2 A4:2 D5:2 A4:2 D4:2 A4:2 D5:2 A4:2',
+        'G3:2 D4:2 G4:2 D4:2 G3:2 D4:2 G4:2 D4:2',
+        'E4:2 B4:2 E5:2 B4:2 E4:2 B4:2 E5:2 B4:2',
+        'A3:2 E4:2 A4:2 E4:2 D4:2 A4:2 D5:2 .:2',
+      ],
+    },
+    bass: { wave: 'tri', vel: 0.22, gate: 0.95, sus: 0.8, pat: ['D3:16', 'G2:16', 'E3:16', 'A2:8 D3:8'] },
+  },
+  drums: { vel: 0.18, pat: ['k...h...h...h.h.', 'h...h...h..th...'] },
+};
+
+/** Misty Swamp theme: A insen (A Bb D E G), 8 bars at 76 bpm; slow, eerie: a low drone, a hollow lead and sparse high drips. */
+export const SWAMP_THEME = {
+  name: 'swamp',
+  bpm: 76,
+  bars: 8,
+  loop: true,
+  channels: {
+    lead: {
+      wave: 'tri', vel: 0.18, gate: 0.9, sus: 0.65,
+      pat: [
+        'E5:8 D5:4 Bb4:4',
+        'A4:12 .:4',
+        'G4:4 A4:4 Bb4:8',
+        'A4:8 E4:8',
+        'D5:6 E5:2 G5:8',
+        'E5:4 D5:4 Bb4:8',
+        'A4:4 Bb4:2 A4:2 G4:8',
+        'A4:12 .:4',
+      ],
+    },
+    drips: {
+      wave: 'pulse', duty: 0.125, vel: 0.07, gate: 0.5, sus: 0.15,
+      pat: ['A5:1 .:7 E6:1 .:7', '.:4 D6:1 .:7 Bb5:1 .:3', 'G5:1 .:5 A5:1 .:9', '.:8 E6:1 .:3 D6:1 .:3'],
+    },
+    drone: { wave: 'tri', vel: 0.26, gate: 0.98, sus: 0.9, pat: ['A2:16', 'A2:16', 'Bb2:16', 'A2:8 E2:8'] },
+  },
+  drums: { vel: 0.25, pat: ['k.......t.......', 'k.......t...k.t.'] },
+};
+
+/** Biome (level.biome) -> the theme played during a stage in it. */
+export const BIOME_MUSIC = { 'stone-ruins': 'ruins', 'castle-night': 'castle', 'bamboo-night': 'bamboo', 'swamp-night': 'swamp' };
+
+/** Game state -> music track (null = silence). Used with audio-kit soundtrack(). Play states are keyed per biome ('play:castle-night');
+ *  plain 'play' (an unknown biome) keeps the Stone Ruins theme. */
+export const SOUNDTRACK = {
+  menu: 'ruins', play: 'ruins',
+  ...Object.fromEntries(Object.entries(BIOME_MUSIC).map(([biome, song]) => ['play:' + biome, song])),
+};
+export const SONGS = { ruins: RUINS_THEME, castle: CASTLE_THEME, bamboo: BAMBOO_THEME, swamp: SWAMP_THEME };

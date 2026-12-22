@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderSfx, renderSong, describeSong, pcmStats } from '../../src/kits/audio-kit/index.js';
-import { SHINOBI_SFX, EVENT_SFX, EVENT_JINGLE, JINGLES, SONGS, SOUNDTRACK, RUINS_THEME } from '../../src/audio/sounds.js';
+import { SHINOBI_SFX, EVENT_SFX, EVENT_JINGLE, JINGLES, SONGS, SOUNDTRACK, RUINS_THEME, BIOME_MUSIC } from '../../src/audio/sounds.js';
+import { LEVELS } from '../../src/levels/index.js';
 import { createAudio, mixGains, SAMPLE_RATE } from '../../src/audio/player.js';
 import { createBus } from '../../src/core/events.js';
 
@@ -37,6 +38,28 @@ test('ruins theme: 8 bars, loops, ~17 s, audible', () => {
   assert.ok(Math.abs(d.length - (8 * 4 * 60) / 112) < 1e-6);
   const s = pcmStats(renderSong(RUINS_THEME, SAMPLE_RATE));
   assert.ok(s.rms > 0.02 && s.peak <= 1, JSON.stringify(s));
+});
+
+test('every biome theme: 8 bars, loops, audible, unclipped, and the four are different songs', () => {
+  const seen = new Set();
+  for (const [name, song] of Object.entries(SONGS)) {
+    const d = describeSong(song);
+    assert.equal(d.loop, true, name); assert.equal(song.bars, 8, name);
+    assert.ok(Math.abs(d.length - (8 * 4 * 60) / song.bpm) < 1e-6, name);
+    const pcm = renderSong(song, SAMPLE_RATE), s = pcmStats(pcm);
+    assert.ok(s.rms > 0.02 && s.peak <= 0.98, `${name}: ${JSON.stringify(s)}`);
+    const key = Array.from(pcm.subarray(0, 4000), (v) => Math.round(v * 100)).join();
+    assert.ok(!seen.has(key), `${name} sounds like another theme`); seen.add(key);
+  }
+});
+
+test('every level biome has its own theme, and play states map to it', () => {
+  for (const lvl of LEVELS) {
+    const biome = lvl.biome ?? 'stone-ruins';
+    assert.ok(SONGS[BIOME_MUSIC[biome]], `no theme for ${biome}`);
+    assert.equal(SOUNDTRACK['play:' + biome], BIOME_MUSIC[biome]);
+  }
+  assert.equal(new Set(Object.values(BIOME_MUSIC)).size, Object.keys(BIOME_MUSIC).length, 'one theme per biome');
 });
 
 test('jingles are one-shot and short', () => {
@@ -92,4 +115,23 @@ test('player: no AudioContext (Node, old browser) is a no-op', () => {
   const audio = createAudio({ AudioCtx: undefined });
   audio.unlock(); audio.sfx('slash'); audio.setState('play'); audio.applySettings({});
   assert.equal(audio.ready, false);
+});
+
+test('player: switching stage biome switches the theme; the same biome keeps it playing', async () => {
+  const log = [];
+  const audio = createAudio({ getSettings: () => ({}), AudioCtx: fakeCtx(log) });
+  audio.unlock(); await flush();
+  const starts = () => log.filter(([k]) => k === 'start').map(([, len]) => len);
+  audio.setState('play', 'stone-ruins');
+  audio.setState('play', 'stone-ruins');
+  assert.equal(starts().length, 1, 'same track: no restart');
+  audio.setState('play', 'castle-night');
+  audio.setState('play', 'swamp-night');
+  const lens = starts();
+  assert.equal(lens.length, 3);
+  assert.equal(lens[0], renderSong(SONGS.ruins, SAMPLE_RATE).length);
+  assert.equal(lens[1], renderSong(SONGS.castle, SAMPLE_RATE).length);
+  assert.equal(lens[2], renderSong(SONGS.swamp, SAMPLE_RATE).length);
+  audio.setState('play', 'no-such-biome');
+  assert.equal(starts().at(-1), renderSong(SONGS.ruins, SAMPLE_RATE).length, 'unknown biome falls back to the ruins theme');
 });
