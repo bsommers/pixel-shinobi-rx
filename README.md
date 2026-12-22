@@ -8,8 +8,13 @@ energy, red/blue vials, combo, minimap). Clear it and the banner offers **Level 
 (Enter or tap): a night-time outdoor stage of mossy ishigaki ramparts, a curved red bridge over a spiked moat, walkable kawara
 roofs, torii and paper lanterns under a starry sky with a moonlit keep. After it comes **Level 3-1: Bamboo Forest**: moonlit
 bamboo groves, mossy stone terraces, rope walkways over pits of sharpened bamboo, small shrines whose roofs you can stand on, torii and
-stone lanterns. The last stage is **Level 4-1: Misty Swamp**: dark water with lily pads, boardwalks on pilings, stepping stones,
-sunken ruins, braziers, cattails and weeping willows. `?level=level02` through `?level=level04` jumps straight to a stage. Each biome has its own chiptune theme (audio-kit, rendered in the browser; no audio files). Web Canvas2D, no dependencies; `npm run build` makes a single ~270 KB HTML file.
+stone lanterns. Then **Level 4-1: Misty Swamp**: dark water with lily pads, boardwalks on pilings, stepping stones,
+sunken ruins, braziers, cattails and weeping willows. The final stage is **Level 5-1: Moonlit Keep**: past two guards to the keep roof,
+where **the Iron Oni**, a horned, armoured warlord, locks you into a duel. He telegraphs every move (a red aura and a `!`): a wide cut,
+a low dash you jump over (he staggers when he hits the wall, and that's your opening for double damage), a leaping slam whose
+shockwaves you jump or dodge on a roof, and a spin if you hit him three times running. At a third of his health two wisps join in. Beat him
+and the gate opens on the ending. `?level=level02` through `?level=level05` jumps straight to a stage. Each biome has its own chiptune
+theme, and the duel has its own (audio-kit, rendered in the browser; no audio files). Web Canvas2D, no dependencies; `npm run build` makes a single ~290 KB HTML file.
 
 | Keys | Action |
 |---|---|
