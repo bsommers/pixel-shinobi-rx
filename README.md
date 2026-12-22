@@ -8,7 +8,8 @@ energy, red/blue vials, combo, minimap). Clear it and the banner offers **Level 
 (Enter or tap): a night-time outdoor stage of mossy ishigaki ramparts, a curved red bridge over a spiked moat, walkable kawara
 roofs, torii and paper lanterns under a starry sky with a moonlit keep. After it comes **Level 3-1: Bamboo Forest**: moonlit
 bamboo groves, mossy stone terraces, rope walkways over pits of sharpened bamboo, small shrines whose roofs you can stand on, torii and
-stone lanterns. `?level=level02` or `?level=level03` jumps straight to a stage. Web Canvas2D, no dependencies; `npm run build` makes a single ~260 KB HTML file.
+stone lanterns. The last stage is **Level 4-1: Misty Swamp**: dark water with lily pads, boardwalks on pilings, stepping stones,
+sunken ruins, braziers, cattails and weeping willows. `?level=level02` through `?level=level04` jumps straight to a stage. Web Canvas2D, no dependencies; `npm run build` makes a single ~270 KB HTML file.
 
 | Keys | Action |
 |---|---|
