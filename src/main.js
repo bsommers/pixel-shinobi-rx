@@ -85,7 +85,7 @@ function frame(now) {
   }
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   hurtFlash = Math.max(0, hurtFlash - dt * 3);
-  audio.setState(!game ? 'menu' : game.outcome ? 'over' : 'play', game?.map.biome); // each biome has its own theme (src/audio/sounds.js BIOME_MUSIC)
+  audio.setState(!game ? 'menu' : game.outcome ? 'over' : 'play', game?.map.music ?? game?.map.biome); // each biome has its own theme (src/audio/sounds.js BIOME_MUSIC); a level's `music` overrides it
   last = now; draw(dt);
   requestAnimationFrame(frame);
 }

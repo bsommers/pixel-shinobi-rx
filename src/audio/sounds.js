@@ -29,12 +29,31 @@ export const SHINOBI_SFX = {
   alert: (v, { arp }) => arp(v, [81, 88], 0.07, { src: 'square', dur: 0.1, gain: 0.13, lp: 4000 }),
   pickup: DEFAULT_SFX.pickup,
   potion: (v, { arp }) => arp(v, [67, 71, 74, 79, 83], 0.045, { src: 'sine', dur: 0.09, gain: 0.2 }),
+  // the Iron Oni (src/sim/boss.js): a low growling roar, a heavy armour clank, a ground slam, and a long collapse
+  roar: (v) => {
+    v({ src: 'saw', dur: 0.5, gain: 0.22, att: 0.04, f: [110, 70], filters: [{ type: 'lp', f: [900, 400], q: 2 }] });
+    v({ src: 'noise', dur: 0.5, gain: 0.12, att: 0.03, f: 1, filters: [{ type: 'bp', f: [500, 260], q: 1.5 }] });
+  },
+  bosshit: (v) => {
+    v({ src: 'square', dur: 0.12, gain: 0.1, att: 0.001, f: [620, 380], filters: [{ type: 'lp', f: 2600, q: 1 }] });
+    v({ src: 'noise', dur: 0.08, gain: 0.16, f: 1, filters: [{ type: 'bp', f: [2200, 1200], q: 2.5 }] });
+  },
+  slam: (v) => {
+    v({ src: 'sine', dur: 0.4, gain: 0.5, att: 0.002, f: [120, 32] });
+    v({ src: 'noise', dur: 0.3, gain: 0.2, f: 1, filters: [{ type: 'lp', f: [900, 200], q: 0.8 }] });
+  },
+  bossdown: (v) => {
+    v({ src: 'saw', dur: 0.48, gain: 0.14, att: 0.01, f: [180, 40], filters: [{ type: 'lp', f: [1200, 200], q: 1.5 }] });
+    v({ src: 'sine', dur: 0.42, gain: 0.4, t: 0.04, f: [90, 28] });
+    v({ src: 'noise', dur: 0.38, gain: 0.14, t: 0.06, f: 1, filters: [{ type: 'lp', f: 700, q: 0.7 }] });
+  },
 };
 
 /** Sim bus event -> SFX recipe name (win/lose play jingles on the music bus instead). */
 export const EVENT_SFX = {
   jump: 'jump', slash: 'slash', strike: 'strike', takedown: 'takedown', kill: 'kill',
   hit: 'hit', alert: 'alert', pickup: 'pickup', potion: 'potion',
+  roar: 'roar', bosshit: 'bosshit', slam: 'slam', bossdown: 'bossdown',
 };
 /** Sim bus event -> jingle name. */
 export const EVENT_JINGLE = { win: 'win', lose: 'lose' };
@@ -163,13 +182,41 @@ export const SWAMP_THEME = {
   drums: { vel: 0.25, pat: ['k.......t.......', 'k.......t...k.t.'] },
 };
 
+/** Boss theme (Level 5-1, the Iron Oni): E in-scale (E F A B C), 8 bars at 144 bpm; a driving pulse lead, an octave bass, war drums. */
+export const BOSS_THEME = {
+  name: 'boss',
+  bpm: 144,
+  bars: 8,
+  loop: true,
+  channels: {
+    lead: {
+      wave: 'pulse', duty: 0.25, vel: 0.16, gate: 0.6, sus: 0.35,
+      pat: [
+        'E5:2 F5:2 E5:2 B4:2 C5:4 B4:4',
+        'E5:2 F5:2 A5:2 B5:2 C6:4 B5:4',
+        'A5:2 F5:2 E5:2 F5:2 A5:4 F5:4',
+        'E5:6 F5:2 E5:8',
+        'B5:2 C6:2 B5:2 A5:2 F5:4 E5:4',
+        'F5:2 A5:2 B5:2 C6:2 E6:4 C6:4',
+        'B5:2 A5:2 F5:2 E5:2 F5:2 A5:2 B5:4',
+        'E6:8 B5:4 .:4',
+      ],
+    },
+    bass: {
+      wave: 'tri', vel: 0.4, gate: 0.6, sus: 0.5,
+      pat: ['E2:2 E3:2 E2:2 E3:2 E2:2 E3:2 F2:2 F3:2', 'A2:2 A3:2 A2:2 A3:2 B2:2 B3:2 C3:2 B2:2', 'F2:2 F3:2 F2:2 F3:2 E2:2 E3:2 E2:2 E3:2', 'B2:2 B3:2 B2:2 B3:2 E2:4 E3:4'],
+    },
+  },
+  drums: { vel: 0.4, pat: ['K.k.t.k.K.k.S.t.', 'K.k.t.kkK.t.S.SS'] },
+};
+
 /** Biome (level.biome) -> the theme played during a stage in it. */
 export const BIOME_MUSIC = { 'stone-ruins': 'ruins', 'castle-night': 'castle', 'bamboo-night': 'bamboo', 'swamp-night': 'swamp' };
 
 /** Game state -> music track (null = silence). Used with audio-kit soundtrack(). Play states are keyed per biome ('play:castle-night');
  *  plain 'play' (an unknown biome) keeps the Stone Ruins theme. */
 export const SOUNDTRACK = {
-  menu: 'ruins', play: 'ruins',
+  menu: 'ruins', play: 'ruins', 'play:boss': 'boss', // a level's own `music` (level05: 'boss') overrides its biome theme
   ...Object.fromEntries(Object.entries(BIOME_MUSIC).map(([biome, song]) => ['play:' + biome, song])),
 };
-export const SONGS = { ruins: RUINS_THEME, castle: CASTLE_THEME, bamboo: BAMBOO_THEME, swamp: SWAMP_THEME };
+export const SONGS = { ruins: RUINS_THEME, castle: CASTLE_THEME, bamboo: BAMBOO_THEME, swamp: SWAMP_THEME, boss: BOSS_THEME };

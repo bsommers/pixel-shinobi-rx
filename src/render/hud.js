@@ -3,7 +3,8 @@
 import { PALETTE as P, TUNING as T } from '../core/defs.js';
 import { hudFont } from './hud-font.js';
 
-const LOSE_LINE = { 'stone-ruins': 'the ruins keep their secrets', 'castle-night': 'the castle keeps its secrets', 'bamboo-night': 'the bamboo whispers on', 'swamp-night': 'the swamp swallows the unwary' };
+const LOSE_LINE = { 'stone-ruins': 'the ruins keep their secrets', 'castle-night': 'the castle keeps its secrets', boss: 'the Iron Oni stands unbroken', 'bamboo-night': 'the bamboo whispers on', 'swamp-night': 'the swamp swallows the unwary' };
+const ENDING = ['The Iron Oni falls, and the keep goes quiet.', 'Neo sheathes the katana and walks out', 'under the moon, into the misty dawn.'];
 const FONT = hudFont; // bundled Shinobi Pixel (Press Start 2P subset), monospace until it loads
 
 function frame(g, x, y, w, h) {
@@ -11,7 +12,7 @@ function frame(g, x, y, w, h) {
   g.strokeStyle = P.slate; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2);
 }
 
-export function drawHud(g, { W, s, map, time, title, portrait, hasNext = false }) {
+export function drawHud(g, { W, H = 540, s, map, time, title, portrait, hasNext = false }) {
   const p = s.player;
   // portrait
   frame(g, 16, 16, 68, 68);
@@ -58,14 +59,35 @@ export function drawHud(g, { W, s, map, time, title, portrait, hasNext = false }
   for (const e of s.enemies) if (e.kind === 'guard' && !e.dead) { g.fillStyle = e.alert ? '#ff4a4a' : '#a04048'; g.fillRect(mx + 4 + e.x * k - 1, my + 4 + (e.y - 1) * k - 1, 3, 3); }
   if (Math.floor(time * 3) % 3) { g.fillStyle = '#ffffff'; g.fillRect(mx + 4 + p.x * k - 2, my + 4 + (p.y - 1) * k - 2, 4, 4); g.fillStyle = P.hpRed; g.fillRect(mx + 4 + p.x * k - 1, my + 4 + (p.y - 1) * k - 1, 2, 2); }
 
-  // outcome banner
-  if (s.outcome) {
+  // boss health: bottom centre, from his roar until he falls
+  const boss = s.enemies.find((e) => e.kind === 'boss' && e.state !== 'sleep' && (!e.dead || e.deadT < 1.2));
+  if (boss && !s.outcome) {
+    const bw = 420, bx = (W - bw) / 2, by = H - 52;
+    frame(g, bx, by, bw, 36);
+    g.font = FONT(10); g.fillStyle = P.paper; g.fillText('THE IRON ONI', bx + 10, by + 6);
+    g.fillStyle = '#3a1a20'; g.fillRect(bx + 10, by + 20, bw - 20, 8);
+    g.fillStyle = boss.phase === 3 ? '#ff6a3a' : P.hpRed; g.fillRect(bx + 10, by + 20, (bw - 20) * Math.max(0, boss.hp) / boss.maxHp, 8);
+    g.fillStyle = '#ff9ca0'; g.fillRect(bx + 10, by + 20, (bw - 20) * Math.max(0, boss.hp) / boss.maxHp, 2);
+    for (const f of [1 / 3, 2 / 3]) { g.fillStyle = '#0b0f14'; g.fillRect(Math.round(bx + 10 + (bw - 20) * f), by + 20, 2, 8); } // phase marks
+  }
+
+  // outcome banner: the ending after the final stage
+  if (s.outcome?.win && map.final) {
+    const Wd = 640, Hd = 220, y0 = 150;
+    frame(g, (W - Wd) / 2, y0, Wd, Hd);
+    g.textAlign = 'center'; g.font = FONT(32); g.fillStyle = P.amber; g.fillText('THE END', W / 2, y0 + 22);
+    g.font = FONT(12); g.fillStyle = P.paper;
+    ENDING.forEach((line, i) => g.fillText(line, W / 2, y0 + 76 + i * 22));
+    g.fillStyle = P.cyan; g.fillText(`SCORE ${s.score}   TAKEDOWNS ${s.takedowns}   TIME ${s.t.toFixed(1)}s`, W / 2, y0 + 150);
+    g.fillStyle = '#8a96a3'; g.fillText('thanks for playing   R: play again', W / 2, y0 + 184);
+    g.textAlign = 'left';
+  } else if (s.outcome) {
     const win = s.outcome.win, Wd = 520;
     frame(g, (W - Wd) / 2, 200, Wd, 120);
     g.textAlign = 'center'; g.font = FONT(24); g.fillStyle = win ? P.amber : P.hpRed;
     g.fillText(win ? 'STAGE CLEAR' : 'NEO HAS FALLEN', W / 2, 224);
     g.font = FONT(12); g.fillStyle = P.paper;
-    g.fillText(win ? `SCORE ${s.score}   TAKEDOWNS ${s.takedowns}   TIME ${s.t.toFixed(1)}s` : (LOSE_LINE[map.biome] ?? LOSE_LINE['stone-ruins']), W / 2, 264);
+    g.fillText(win ? `SCORE ${s.score}   TAKEDOWNS ${s.takedowns}   TIME ${s.t.toFixed(1)}s` : (LOSE_LINE[map.music] ?? LOSE_LINE[map.biome] ?? LOSE_LINE['stone-ruins']), W / 2, 264);
     g.fillStyle = '#8a96a3'; g.fillText(win && hasNext ? 'ENTER or tap: next stage   R: replay' : 'press R to play again', W / 2, 290);
     g.textAlign = 'left';
   }

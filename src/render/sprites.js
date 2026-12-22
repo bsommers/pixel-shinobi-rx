@@ -45,5 +45,26 @@ export const GUARD = humanoidSpec('guard', {
   },
 }, { outline: GUARD_RIM });
 
-export const SPRITE_SPECS = { neo: NEO, guard: GUARD }; // tools/sprites.mjs export name
+// The Iron Oni (the final boss, src/sim/boss.js): the wide build in dark lacquered armour laced red, a horned kabuto and a red oni
+// menpo with a fanged grin and glowing eyes, a nodachi on the back. draw.js scales him up (ONI_SCALE) over the 20x32 rig.
+export const ONI = humanoidSpec('oni', {
+  skin: '#b8262e', eye: '#ffd24a', torso: '#1e1a26', plate: '#3a3448', plate_hi: '#6c6482', lace: '#c42a32', belt: '#7a1820',
+  arm: '#2a2434', glove: '#141018', legs: '#1e1a26', boot: '#0e0c12', helm: '#262030', horn: '#e8d8a8', fang: '#f2ecd8', hilt: '#3a2a20', steel: '#b4bfcc',
+}, {
+  back: (p, pal, o, top) => { p.line(2, top + 2, 8, top + 16, pal.hilt); p.line(1, top, 3, top + 3, pal.steel); },
+  torso: (p, pal, o, bob, b) => {
+    for (let i = 0; i < 3; i++) { p.hline(b.tx, b.torsoY + 1 + i * 2 + bob, b.tw, pal.plate); p.hline(b.tx, b.torsoY + 2 + i * 2 + bob, b.tw, pal.lace); }
+    p.rect(b.tx - 2, b.torsoY + bob, 3, 3, pal.plate_hi); p.rect(b.tx + b.tw - 1, b.torsoY + bob, 3, 3, pal.plate_hi); // sode shoulder plates
+    p.rect(b.tx, b.hipY + bob, b.tw, 3, pal.plate);                                                              // kusazuri skirt plates
+  },
+  head: (p, pal, o, top, b) => {
+    p.rect(b.hx - 1, top - 2, 8, 3, pal.helm);                                     // kabuto bowl
+    p.line(b.hx - 1, top - 2, b.hx - 3, top - 6, pal.horn); p.line(b.hx + 6, top - 2, b.hx + 8, top - 6, pal.horn); // horns
+    p.rect(b.hx, top + 1, 6, 5, pal.skin);                                         // red menpo
+    p.set(b.hx + 2, top + 2, pal.eye); p.set(b.hx + 4, top + 2, pal.eye);
+    p.hline(b.hx + 1, top + 4, 4, pal.torso); p.set(b.hx + 1, top + 5, pal.fang); p.set(b.hx + 4, top + 5, pal.fang);
+  },
+}, { build: 'wide', outline: '#d06a5a' });
+
+export const SPRITE_SPECS = { neo: NEO, guard: GUARD, oni: ONI }; // tools/sprites.mjs export name
 export const buildCast = () => buildFacingSprites(SPRITE_SPECS);

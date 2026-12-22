@@ -7,8 +7,8 @@ import { LEVELS } from '../../src/levels/index.js';
 import { createAudio, mixGains, SAMPLE_RATE } from '../../src/audio/player.js';
 import { createBus } from '../../src/core/events.js';
 
-const simEvents = () => [...new Set([...readFileSync(new URL('../../src/sim/game.js', import.meta.url), 'utf8')
-  .matchAll(/ev\.push\('([a-z]+)'\)/g)].map((m) => m[1]))];
+const simEvents = () => [...new Set(['game.js', 'boss.js'].flatMap((f) => [...readFileSync(new URL('../../src/sim/' + f, import.meta.url), 'utf8')
+  .matchAll(/ev\.push\('([a-z]+)'\)/g)].map((m) => m[1])))];
 
 test('every sim bus event has a sound', () => {
   const evs = simEvents();
@@ -134,4 +134,12 @@ test('player: switching stage biome switches the theme; the same biome keeps it 
   assert.equal(lens[2], renderSong(SONGS.swamp, SAMPLE_RATE).length);
   audio.setState('play', 'no-such-biome');
   assert.equal(starts().at(-1), renderSong(SONGS.ruins, SAMPLE_RATE).length, 'unknown biome falls back to the ruins theme');
+});
+
+test('a level that names its own music plays it (level05: the boss theme)', () => {
+  for (const lvl of LEVELS.filter((l) => l.music)) {
+    assert.ok(SONGS[lvl.music], `no song ${lvl.music}`);
+    assert.equal(SOUNDTRACK['play:' + lvl.music], lvl.music);
+  }
+  assert.ok(LEVELS.some((l) => l.music === 'boss'));
 });

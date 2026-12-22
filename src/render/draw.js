@@ -13,7 +13,8 @@ import { createNeoSheet } from './neo-sheet.js';
 
 export const ZOOM = 2;
 const U = TILE_PX * ZOOM; // screen px per tile
-const SKY_PARALLAX = 0.3; // outdoor night skies scroll at 30% of the camera
+const SKY_PARALLAX = 0.3;
+const ONI_SCALE = 1.45; // the Iron Oni is drawn this much larger than the 20x32 rig (his sim body is TUNING.boss.w x h) // outdoor night skies scroll at 30% of the camera
 // Outdoor biomes: their painter's parallax sky and moon, the moon's screen spot, and the night tint laid over the scene.
 const OUTDOOR = {
   'castle-night': { art: castleArt, moon: [0.42, 96], tint: 'rgba(6,10,34,0.16)' },
@@ -73,14 +74,14 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
     g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
 
-  function slashArc(cx, cy, face, k, color, width) {
+  function slashArc(cx, cy, face, k, color, width, reach = T.slash.reach) {
     // crescent sweeping from overhead to low-front; k = 0..1 swing progress
     const a0 = -1.9, a1 = 1.0, a = a0 + (a1 - a0) * Math.min(1, k * 1.4);
     g.save(); g.translate(cx, cy); g.scale(face, 1);
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 3; i++) {
       g.strokeStyle = color; g.globalAlpha = (1 - k) * (0.9 - i * 0.25); g.lineWidth = width - i * 2;
-      g.beginPath(); g.arc(0, 0, T.slash.reach * U * (0.78 - i * 0.07), Math.max(a0, a - 1.3), a); g.stroke();
+      g.beginPath(); g.arc(0, 0, reach * U * (0.78 - i * 0.07), Math.max(a0, a - 1.3), a); g.stroke();
     }
     g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
@@ -106,8 +107,9 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       if (layer.sky) g.drawImage(layer.sky.moon, Math.round(W * layer.outdoor.moon[0]), layer.outdoor.moon[1], 48 * ZOOM, 48 * ZOOM); // fixed to the screen
       g.drawImage(layer.img, ox, oy, lw, lh);
 
-      // exit glow
-      glow(X(map.goal.x), Y(map.goal.y), 2.2 * U, 'rgba(124,232,255,A)', 0.22 + 0.06 * Math.sin(time * 3));
+      // exit glow, or iron bars while a boss still lives
+      if (s.sealed) sealedGate(X(map.goal.x), Y(map.goal.y));
+      else glow(X(map.goal.x), Y(map.goal.y), 2.2 * U, 'rgba(124,232,255,A)', 0.22 + 0.06 * Math.sin(time * 3));
       // pickups (bobbing vials)
       for (const k of s.pickups) {
         const bx = X(k.x), by = Y(k.y) + Math.sin(time * 3 + k.x) * 3;
@@ -128,6 +130,8 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
         if (e.state === 'strike') slashArc(ex, ey - 0.9 * U, e.face, 1 - Math.max(0, e.timer) / T.guard.strike, '#c8d0dc', 4);
         if (e.alert && e.hp < e.maxHp) { g.fillStyle = '#000a'; g.fillRect(ex - 12, ey - 1.95 * U, 24, 4); g.fillStyle = P.hpRed; g.fillRect(ex - 12, ey - 1.95 * U, 24 * e.hp / e.maxHp, 4); }
       }
+      for (const e of s.enemies) if (e.kind === 'boss') drawBoss(e, dt, X(e.x), Y(e.y));
+      for (const w of s.waves ?? []) shockwave(X(w.x), Y(w.y), w.dir);
       // Neo (blinks while invulnerable)
       const blink = p.inv > 0 && Math.floor(time * 20) % 2 === 0;
       if (!blink) sprite('neo', 'neo', { ...p, win: !!s.outcome?.win }, dt, X(p.x), Y(p.y), 1, p.atk >= 0 ? p.face : 0);
@@ -163,6 +167,48 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
     const s = game.snapshot(), map = game.map, ox = -s.player.x * U + canvas.width / 2;
     g.fillStyle = P.slate; for (let r = 0; r < map.H; r++) for (let c = 0; c < map.W; c++) if (map.solid(c, r)) g.fillRect(c * U + ox, r * U, U, U);
     g.fillStyle = '#c8202a'; g.fillRect(s.player.x * U + ox - 0.35 * U, (s.player.y - 1.7) * U, 0.7 * U, 1.7 * U);
+  }
+
+  function oniFrame(e, dt) {
+    const v = viewFor('b' + e.id).update({ x: e.x, y: e.y, mode: e.ground === false ? 'air' : 'ground', stunned: e.state === 'stagger' || e.state === 'roar' }, dt);
+    const set = cast.oni[e.face > 0 ? 'right' : 'left'], frames = set[v.anim] ?? set.idle;
+    return frames[v.index % frames.length];
+  }
+  function oniAt(fr, sx, sy, alpha = 1) {
+    const w = SPRITE_W * ZOOM * ONI_SCALE, h = SPRITE_H * ZOOM * ONI_SCALE;
+    g.globalAlpha = alpha; g.drawImage(fr, Math.round(sx - w / 2), Math.round(sy - (FOOT_ROW + 1) * ZOOM * ONI_SCALE), w, h); g.globalAlpha = 1;
+  }
+  function drawBoss(e, dt, ex, ey) {
+    const B = T.boss;
+    if (e.dead) { if (e.deadT < 1.6) { oniAt(oniFrame({ ...e, state: 'stagger' }, dt), ex, ey, 1 - e.deadT / 1.6); smoke(ex, ey - 1.2 * U, Math.min(1, e.deadT)); } return; }
+    const fr = oniFrame(e, dt);
+    if (e.state !== 'sleep') { // the locked arena: a red shimmer on its open edge
+      const ax = X(e.a0), sh = 0.25 + 0.1 * Math.sin(time * 6);
+      g.fillStyle = `rgba(255,70,50,${sh})`; for (let i = 0; i < 6; i++) g.fillRect(Math.round(ax - 2 + Math.sin(time * 5 + i) * 2), Math.round(ey - (i + 1) * 0.5 * U), 3, Math.round(0.4 * U));
+    }
+    if (e.state === 'windup') { // the telegraph: a red aura that swells until he moves
+      const k = 1 - Math.max(0, e.timer) / (e.move === 'cut' ? B.cutWindup : e.move === 'spin' ? B.spinWindup : B.windup);
+      g.globalCompositeOperation = 'lighter'; glow(ex, ey - 1.2 * U, (1.6 + k) * U, 'rgba(255,60,40,A)', 0.2 + 0.3 * k); g.globalCompositeOperation = 'source-over';
+    }
+    if (e.state === 'dash') for (let i = 3; i >= 1; i--) oniAt(fr, ex - e.face * i * 0.6 * U, ey, 0.12 * (4 - i)); // afterimages
+    oniAt(fr, ex, ey);
+    if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; oniAt(fr, ex, ey, e.flash / 0.15 * 0.8); g.globalCompositeOperation = 'source-over'; }
+    if (e.state === 'windup') { g.fillStyle = '#ff4a4a'; g.font = 'bold 26px monospace'; g.textAlign = 'center'; g.fillText('!', ex, ey - (B.h + 0.9) * U); g.textAlign = 'left'; }
+    if (e.state === 'stagger') { g.fillStyle = '#ffd24a'; for (let i = 0; i < 3; i++) { const a = time * 5 + i * 2.1; g.fillRect(ex + Math.cos(a) * 0.7 * U - 2, ey - (B.h + 0.3) * U + Math.sin(a) * 4, 4, 4); } }
+    if (e.state === 'cut') slashArc(ex, ey - 1.2 * U, e.face, 1 - Math.max(0, e.timer) / B.cutStrike, '#ff8a6a', 7, B.cutReach);
+    if (e.state === 'spin') for (const f of [-1, 1]) slashArc(ex, ey - 0.8 * U, f, 1 - Math.max(0, e.timer) / B.cutStrike, '#ff8a6a', 6, B.cutReach);
+  }
+  function shockwave(wx, wy, dir) { // a low crescent of dust and red light rolling along the floor
+    const h = T.boss.waveH * U;
+    g.globalCompositeOperation = 'lighter'; glow(wx, wy - h * 0.4, 0.9 * U, 'rgba(255,90,50,A)', 0.45); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#ffb08a';
+    for (let i = 0; i < 4; i++) { const hh = h * (1 - i * 0.22); g.globalAlpha = 0.9 - i * 0.2; g.fillRect(Math.round(wx - dir * i * 7 - 3), Math.round(wy - hh), 6, Math.round(hh)); }
+    g.globalAlpha = 1;
+  }
+  function sealedGate(gx, gy) { // iron bars across the 2-tile gate, a faint red seal glow
+    glow(gx, gy, 1.6 * U, 'rgba(216,50,60,A)', 0.14 + 0.05 * Math.sin(time * 4));
+    g.fillStyle = '#2c3140'; g.fillRect(Math.round(gx - 0.5 * U), Math.round(gy - U), U, 4); g.fillRect(Math.round(gx - 0.5 * U), Math.round(gy + 0.2 * U), U, 4);
+    for (let i = 0; i < 4; i++) { const bx = Math.round(gx - 0.5 * U + 3 + i * (U - 6) / 3); g.fillStyle = '#4a5468'; g.fillRect(bx - 2, Math.round(gy - U), 4, 2 * U); g.fillStyle = '#8a96aa'; g.fillRect(bx - 2, Math.round(gy - U), 1, 2 * U); }
   }
 
   function flame(fx, fy) {
