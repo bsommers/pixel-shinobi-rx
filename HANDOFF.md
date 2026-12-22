@@ -1,5 +1,5 @@
 ---
-status: COMPLETE (Bamboo Forest, Level 3-1): waiting on a human playtest; the bamboo commits are local and not pushed
+status: COMPLETE (Bamboo Forest, Level 3-1): waiting on a human playtest; all commits pushed
 next: `npm start` then play http://localhost:4781/?level=level03
 depends: [game-factory]
 ---
@@ -10,7 +10,7 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 
 ## Start here (about 2 minutes)
 
-1. Run `git status -sb`. Expect a clean tree, with `main` ahead of `origin/main` by the bamboo commits. The castle commits were pushed (`0e0188a`).
+1. Run `git status -sb`. Expect a clean tree, with `main` level with `origin/main` (castle and bamboo commits pushed, bamboo as `0e0188a..e686448`), or ahead by 1 if this handoff edit is not pushed yet.
 2. Baseline: `npm test` (expect 251 pass) and `npm run verify` (expect `VERIFY OK`). Run them on the Linux build host when it answers ssh; otherwise run locally and say so.
 3. Read the "Gotchas" section of `CHECKPOINT.md` before changing kits, generated files or game-factory.
 
@@ -22,7 +22,6 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 ## Waiting on the user
 
 - **Playtest by hand:** is Level 3-1 harder than 2-1? (The bot clears both 10/10 on every difficulty tier, so only a human can tell.) Do the stake pits, the rope walkways and the stilted roof read clearly? Is it OK to keep reusing the Stone Ruins music? The castle questions from last session are still open too.
-- **Push** the bamboo commits once approved.
 - **What next:** the Misty Swamp (the last biome in the spec, §4), per-biome music, or the Sprite & Tileset Editor in game-factory. Ask before starting.
 
 ## Don't

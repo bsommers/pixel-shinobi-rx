@@ -1,6 +1,6 @@
 ---
-status: COMPLETE (slice 1 + Castle Level 2-1 + Bamboo Forest Level 3-1) — paused for a human playtest; castle pushed, bamboo commits local
-next: `npm start`, play http://localhost:4781 with `?level=level02` and `?level=level03`; judge the art and feel; then push the bamboo commits
+status: COMPLETE (slice 1 + Castle Level 2-1 + Bamboo Forest Level 3-1) — paused for a human playtest; castle and bamboo pushed
+next: `npm start`, play http://localhost:4781 with `?level=level02` and `?level=level03`; judge the art and feel; then decide the next biome
 depends: [game-factory (scaffold, art-kit incl. sheet slicing, character-kit, audio-kit), raw-specs]
 ---
 
@@ -12,7 +12,7 @@ Third game in the hub: **Pixel Shinobi Rx**, a 2D side-scrolling pixel-art ninja
 
 ## In progress (2026-12-20)
 
-- None open. The castle and bamboo biomes are done and awaiting a human playtest (see their rows below). The castle commits were pushed on 2026-12-20; the bamboo commits are local.
+- None open. The castle and bamboo biomes are done and awaiting a human playtest (see their rows below). The castle and bamboo commits are pushed (bamboo on 2026-12-21, `e686448`).
 
 ## Done (with evidence)
 
