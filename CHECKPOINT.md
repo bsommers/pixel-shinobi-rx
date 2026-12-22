@@ -1,5 +1,5 @@
 ---
-status: COMPLETE (four biomes + a theme for each biome): paused for a human playtest and listen; the music commit is local
+status: COMPLETE (four biomes + a theme for each biome): paused for a human playtest and listen; everything is pushed (3d2e379)
 next: `npm start`, play and listen at http://localhost:4781 with `?level=level01` through `?level=level04`; or play the previews in out/audio/*.wav
 depends: [game-factory (scaffold, art-kit incl. sheet slicing, character-kit, audio-kit), raw-specs]
 ---

@@ -1,5 +1,5 @@
 ---
-status: COMPLETE (a theme for each biome): waiting on a human to play and listen; the music commit may be local
+status: COMPLETE (a theme for each biome): waiting on a human to play and listen; everything is pushed (3d2e379)
 next: listen to out/audio/*.wav or play http://localhost:4781/?level=level02 (and level03, level04) after `npm start`
 depends: [game-factory]
 ---
@@ -25,7 +25,7 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 ## Waiting on the user
 
 - **Playtest by hand:** does difficulty climb across 2-1, 3-1 and 4-1? (The bot clears all of them 10/10 on every difficulty tier, so only a human can tell.) Do the stake pits, the swamp water, the boardwalks and the stilted roofs read clearly? Do the four themes fit their biomes, and is the mix OK? (No one has listened to any of the music yet.) The castle questions from last session are still open too.
-- **Push** the music commit once approved.
+- The music commit (`3d2e379`) is already pushed.
 - **What next:** a final boss or ending screen, or the Sprite & Tileset Editor in game-factory. Ask before starting.
 
 ## Don't
