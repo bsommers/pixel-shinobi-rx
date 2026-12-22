@@ -5,6 +5,7 @@ import { TILE_PX, PALETTE as P, TUNING as T } from '../core/defs.js';
 import { paintLevel, torches } from './tiles.js';
 import * as castleArt from './castle.js';
 import * as bambooArt from './bamboo.js';
+import * as swampArt from './swamp.js';
 import { buildCast, SPRITE_W, SPRITE_H, FOOT_ROW } from './sprites.js';
 import { createFacingView } from '../kits/character-kit/humanoid.js';
 import { drawHud, vial } from './hud.js';
@@ -17,6 +18,7 @@ const SKY_PARALLAX = 0.3; // outdoor night skies scroll at 30% of the camera
 const OUTDOOR = {
   'castle-night': { art: castleArt, moon: [0.42, 96], tint: 'rgba(6,10,34,0.16)' },
   'bamboo-night': { art: bambooArt, moon: [0.2, 56], tint: 'rgba(4,16,22,0.2)' },
+  'swamp-night': { art: swampArt, moon: [0.33, 48], tint: 'rgba(6,14,26,0.22)' },
 };
 const CAN = typeof OffscreenCanvas === 'function' && typeof ImageData === 'function';
 
@@ -147,7 +149,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       }
       glow(X(p.x), Y(p.y) - 0.9 * U, 3 * U, 'rgba(124,160,200,A)', 0.07); // faint rim light around Neo
       g.globalCompositeOperation = 'source-over';
-      if (!layer.outdoor) for (const t of layer.torches) flame(X(t.x), Y(t.y)); // outdoor lanterns are painted; only their glow is dynamic
+      for (const t of layer.torches) if (!layer.outdoor || t.flame) flame(X(t.x), Y(t.y)); // outdoor lanterns are painted (only their glow is dynamic); braziers burn
       const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
       vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
       g.fillStyle = vg; g.fillRect(0, 0, W, H);

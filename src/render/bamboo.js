@@ -6,6 +6,7 @@
 import { PixBuf, hash2, shade, mix } from '../kits/art-kit/index.js';
 import { TILE_PX as S } from '../core/defs.js';
 import { paintMoon } from './castle.js';
+// The terrace, ruin, walkway, railing, roof, torii, nuki, lantern and gate painters are exported for src/render/swamp.js (the same mossy ruins).
 
 export { paintMoon };
 
@@ -29,7 +30,7 @@ function depth(map, c, r) {
 }
 
 /** Terrace stone: large weathered blocks (two courses per tile), a lit mossy top, cracks, moss creeping down the joints. */
-function terrace(p, x0, y0, map, c, r, steps) {
+export function terrace(p, x0, y0, map, c, r, steps) {
   const open = (dc, dr) => !map.solid(c + dc, r + dr);
   const tint = -depth(map, c, r) * 0.13 + (steps ? 0.04 : 0);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -66,7 +67,7 @@ function roots(p, x, y, dir) {
 }
 
 /** Ruin wall backdrop: dark, crumbling blocks with vines; under a shrine roof it is the shrine's wooden body instead. */
-function ruin(p, x0, y0, map, c, r) {
+export function ruin(p, x0, y0, map, c, r) {
   if (shrineBody(map, c, r)) return shrine(p, x0, y0, map, c, r);
   const top = map.at(c, r - 1) === ' ';
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -102,7 +103,7 @@ function shrine(p, x0, y0, map, c, r) {
 }
 
 /** Rope walkway: worn planks on a beam; posts and rope rails are drawn in the open tile above (railing()). */
-function walkway(p, x0, y0, map, c, r) {
+export function walkway(p, x0, y0, map, c, r) {
   for (let x = 0; x < S; x++) {
     const wx = x0 + x, plank = Math.floor(wx / 4), seam = wx % 4 === 3;
     p.set(wx, y0, EDGE);
@@ -113,14 +114,14 @@ function walkway(p, x0, y0, map, c, r) {
   }
   if (map.at(c, r + 1) === ' ' && (c + r) % 3 === 0) for (let i = 0; i < 9; i++) { p.set(x0 + 7, y0 + 5 + i, WOOD_LO); p.set(x0 + 8, y0 + 5 + i, WOOD); } // stilt
 }
-function railing(p, x0, y0, wl, wr, c) { // drawn in the open tile above a walkway tile
+export function railing(p, x0, y0, wl, wr, c) { // drawn in the open tile above a walkway tile
   const post = (px) => { p.rect(x0 + px, y0 + 6, 2, 10, WOOD); p.vline(x0 + px, y0 + 6, 10, WOOD_HI); p.rect(x0 + px - 1, y0 + 5, 4, 1, WOOD_LO); };
   if (wl) post(1); if (wr) post(S - 3); if (!wl && !wr && c % 3 === 0) post(7);
   for (let x = 0; x < S; x++) { const sag = Math.round(Math.sin(((c * S + x) % 48) / 48 * Math.PI) * 2); p.set(x0 + x, y0 + 7 + sag, ROPE); p.set(x0 + x, y0 + 8 + sag, ROPE_LO); }
 }
 
 /** Mossy shrine roof: dark bark shingles under a moss blanket, a ridge highlight, an upswept tip at each end. */
-function roof(p, x0, y0, map, c, r) {
+export function roof(p, x0, y0, map, c, r) {
   const wl = map.at(c - 1, r) !== 'R', wr = map.at(c + 1, r) !== 'R';
   for (let x = 0; x < S; x++) {
     const wx = x0 + x;
@@ -143,7 +144,7 @@ function roof(p, x0, y0, map, c, r) {
 }
 
 /** Torii marker: a row of I is the beam, a lone I a pillar; the crossbar is drawn in nuki(). */
-function torii(p, x0, y0, map, c, r) {
+export function torii(p, x0, y0, map, c, r) {
   const isI = (dc, dr) => map.at(c + dc, r + dr) === 'I', beam = isI(-1, 0) || isI(1, 0);
   if (beam) {
     const wl = !isI(-1, 0), wr = !isI(1, 0), ext = (wl ? 2 : 0) + (wr ? 2 : 0);
@@ -155,7 +156,7 @@ function torii(p, x0, y0, map, c, r) {
     if (!isI(0, 1)) { p.rect(x0 + 4, y0 + 12, 7, 4, TORII_BLACK); for (let x = 4; x < 11; x++) if (hash2(x0 + x, y0, 8) < 0.4) p.set(x0 + x, y0 + 12, MOSS); }
   }
 }
-function nuki(p, map) {
+export function nuki(p, map) {
   for (let r = 0; r < map.H - 1; r++) for (let c = 0; c < map.W; c++) {
     if (map.at(c, r) !== 'I' || map.at(c - 1, r) === 'I' || map.at(c + 1, r) !== 'I') continue;
     let e = c; while (map.at(e + 1, r) === 'I') e++;
@@ -165,7 +166,7 @@ function nuki(p, map) {
 }
 
 /** Lantern: a stone toro when it stands on stone, else a paper lantern hanging from a bamboo pole. draw.js adds the warm glow. */
-function lantern(p, x0, y0, map, c, r) {
+export function lantern(p, x0, y0, map, c, r) {
   if (map.solid(c, r + 1)) {
     p.rect(x0 + 5, y0 + 13, 7, 3, ROCK_LO); p.hline(x0 + 5, y0 + 13, 7, ROCK);                    // base
     p.rect(x0 + 7, y0 + 9, 3, 4, ROCK);                                                         // post
@@ -194,7 +195,7 @@ function stakes(p, x0, y0) {
 }
 
 /** Exit: a mossy stone gateway with a dark passage; draw.js adds the exit glow. */
-function gate(p, x0, y0, map, c, r) {
+export function gate(p, x0, y0, map, c, r) {
   const top = map.at(c, r - 1) !== 'D';
   for (let y = 0; y < S; y++) for (let x = 2; x < S - 2; x++) {
     if (top && (x - 7.5) ** 2 + (16 - y) ** 2 * 0.55 > 40) continue;

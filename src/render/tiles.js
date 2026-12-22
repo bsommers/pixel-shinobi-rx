@@ -4,6 +4,7 @@
 import { PixBuf, hash2, shade, mix } from '../kits/art-kit/index.js';
 import { paintCastle, lanterns } from './castle.js';
 import { paintBamboo, lanterns as bambooLanterns } from './bamboo.js';
+import { paintSwamp, lanterns as swampLanterns } from './swamp.js';
 
 const tone = (c, d) => shade(c, 1 + d); // art-kit shade() takes a multiplier; d = -0.2 is 20% darker, +0.2 is 20% toward white
 import { PALETTE as P, TILE_PX as S } from '../core/defs.js';
@@ -116,11 +117,12 @@ function gate(p, x0, y0, map, c, r) {
   p.vline(x0, y0, S, STONE_HI); p.vline(x0 + S - 1, y0, S, STONE_HI);
 }
 
-/** Paint the static level layer: a PixBuf of (W*16) x (H*16) px. map.biome picks the painter; for the outdoor biomes ('castle-night', 'bamboo-night') {sky: false} leaves open sky
+/** Paint the static level layer: a PixBuf of (W*16) x (H*16) px. map.biome picks the painter; for the outdoor biomes ('castle-night', 'bamboo-night', 'swamp-night') {sky: false} leaves open sky
  *  transparent so the renderer can scroll a parallax sky behind it (Stone Ruins is always fully opaque). */
 export function paintLevel(map, opts = {}) {
   if (map.biome === 'castle-night') return paintCastle(map, opts);
   if (map.biome === 'bamboo-night') return paintBamboo(map, opts);
+  if (map.biome === 'swamp-night') return paintSwamp(map, opts);
   const p = new PixBuf(map.W * S, map.H * S);
   for (let r = 0; r < map.H; r++) for (let c = 0; c < map.W; c++) {
     const ch = map.at(c, r), x0 = c * S, y0 = r * S;
@@ -140,10 +142,11 @@ export function paintLevel(map, opts = {}) {
   return p;
 }
 
-/** Torch flame anchor points, in tiles (castle and bamboo: the painted lanterns' glow points; draw.js skips the flame sprite there). */
+/** Torch flame anchor points, in tiles (outdoor biomes: the painted lanterns' glow points; draw.js draws a flame only where an entry says {flame: true}, e.g. swamp braziers). */
 export function torches(map) {
   if (map.biome === 'castle-night') return lanterns(map);
   if (map.biome === 'bamboo-night') return bambooLanterns(map);
+  if (map.biome === 'swamp-night') return swampLanterns(map);
   const out = [];
   for (let r = 0; r < map.H; r++) for (let c = 0; c < map.W; c++) if (map.at(c, r) === 'T') out.push({ x: c + 0.5, y: r + 0.45 });
   return out;

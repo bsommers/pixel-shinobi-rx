@@ -54,3 +54,8 @@ test('castle pixels are unchanged by the bamboo work (pinned hashes of the level
   assert.equal(sha(paintLevel(parseLevel(LEVEL02))), 'f54cc2522c7756338e1739c59b4415826e4042a39026b04891719f896862c95d');
   assert.equal(sha(castle.paintSky(400, 288)), 'fef2ddc3229b4670bbf4f1f015fdc5947c49baf6f1c568a124fe9546c011effb');
 });
+
+test('bamboo pixels are pinned (level03 layer and its sky), so swamp work that reuses the bamboo painters cannot drift them', () => {
+  assert.equal(sha(paintLevel(parseLevel(LEVEL03))), '45288ac63dd21aa92ac5efa2cff2c0fd0986d0ca0f3787b0b39740526861508c');
+  assert.equal(sha(paintSky(400, 288)), '6c22a2761d1d8589d60ffe1e7846546cf5982ae960a542697b166b207554f1ab');
+});

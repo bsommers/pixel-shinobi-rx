@@ -3,7 +3,7 @@
 import { PALETTE as P, TUNING as T } from '../core/defs.js';
 import { hudFont } from './hud-font.js';
 
-const LOSE_LINE = { 'stone-ruins': 'the ruins keep their secrets', 'castle-night': 'the castle keeps its secrets', 'bamboo-night': 'the bamboo whispers on' };
+const LOSE_LINE = { 'stone-ruins': 'the ruins keep their secrets', 'castle-night': 'the castle keeps its secrets', 'bamboo-night': 'the bamboo whispers on', 'swamp-night': 'the swamp swallows the unwary' };
 const FONT = hudFont; // bundled Shinobi Pixel (Press Start 2P subset), monospace until it loads
 
 function frame(g, x, y, w, h) {
