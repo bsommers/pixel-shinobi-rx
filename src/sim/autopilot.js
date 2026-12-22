@@ -32,16 +32,26 @@ function gapAhead(g, p, dir) {
 export function policy(g) {
   const s = g.snapshot(), p = s.player;
   const left = navOf(g, p.x - 0.6, p.y), right = navOf(g, p.x + 0.6, p.y);
-  const dir = left < right - 0.01 ? -1 : right < left - 0.01 ? 1 : Math.sign(s.goal.x - p.x) || 1;
-  let attack = false, threat = false;
+  let dir = left < right - 0.01 ? -1 : right < left - 0.01 ? 1 : Math.sign(s.goal.x - p.x) || 1;
+  let attack = false, threat = false, dodge = false;
+  const boss = s.enemies.find((e) => e.kind === 'boss' && !e.dead && p.x > e.a0 - 1 && p.x < e.a1 + 1);
+  if (boss) { // fight the boss instead of walking to the sealed gate: close in, slash, hop over his dash and the shockwaves
+    const bx = boss.x - p.x, ad = Math.abs(bx);
+    dir = ad > 1.3 ? Math.sign(bx) : 0;
+    if (ad < T.slash.reach + 0.5 && boss.state !== 'sleep') { if (dir === 0 && Math.sign(bx) !== p.face) dir = Math.sign(bx) * 0.2; attack = Math.sign(bx) === p.face; threat = true; }
+    if (boss.state === 'dash' && Math.sign(-bx) === boss.face && ad < 4.5) dodge = true;
+    for (const w of s.waves ?? []) if (Math.sign(p.x - w.x) === w.dir && Math.abs(p.x - w.x) < 2.2) dodge = true;
+  }
   for (const e of s.enemies) {
     if (e.kind !== 'guard' || e.dead) continue;
     const dx = e.x - p.x;
     if (Math.abs(e.y - p.y) < 1.3 && Math.abs(dx) < T.slash.reach + 0.2) { threat = true; if (Math.sign(dx) === p.face || Math.abs(dx) < 0.3) attack = true; }
   }
-  const jump = (p.ground && (wallAhead(g, p, dir) || gapAhead(g, p, dir))) || (p.vy < 0 && !p.ground);
+  const jump = (p.ground && (dodge || (dir !== 0 && (wallAhead(g, p, dir) || gapAhead(g, p, dir))))) || (p.vy < 0 && !p.ground);
   return { dx: dir, dy: 0, jump, attack, heal: p.hp <= 2 && p.red > 0, mana: threat && p.energy < T.slash.cost * 2 && p.blue > 0 };
 }
+
+const bossHp = (s) => s.enemies.reduce((n, e) => n + (e.kind === 'boss' ? e.hp : 0), 0);
 
 export function createBot({ skill = 1, seed = 1 } = {}) {
   let s = (seed | 0) || 1; // tiny LCG, independent of the game's rng
@@ -52,7 +62,7 @@ export function createBot({ skill = 1, seed = 1 } = {}) {
   let hold = null; // [input, ticksLeft]
 
   function score(g, first, ticks) {
-    const sim = g.clone(), s0 = sim.snapshot(), hp0 = s0.player.hp, k0 = s0.kills;
+    const sim = g.clone(), s0 = sim.snapshot(), hp0 = s0.player.hp, k0 = s0.kills, bh0 = bossHp(s0);
     for (let i = 0; i < ticks && !sim.outcome; i++) {
       const pol = policy(sim);
       sim.update(DT, i < ticks / 3 ? { ...first, heal: pol.heal, mana: pol.mana } : pol);
@@ -60,7 +70,7 @@ export function createBot({ skill = 1, seed = 1 } = {}) {
     if (sim.outcome?.win) return 1e6 - sim.t;
     if (sim.outcome) return -1e6;
     const a = sim.snapshot();
-    return -(hp0 - a.player.hp) * 1000 + (a.kills - k0) * 20 - navOf(sim, a.player.x, a.player.y);
+    return -(hp0 - a.player.hp) * 1000 + (a.kills - k0) * 20 + (bh0 - bossHp(a)) * 200 - navOf(sim, a.player.x, a.player.y);
   }
 
   return {

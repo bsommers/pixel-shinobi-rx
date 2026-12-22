@@ -12,14 +12,16 @@ import { applySize } from '../../src/levels/size.js';
 import { DT } from '../../src/core/defs.js';
 
 test('registry: ordered list, lookup by id, next stage after a win', () => {
-  assert.deepEqual(LEVELS.map((l) => l.id), ['level01', 'level02', 'level03', 'level04']);
+  assert.deepEqual(LEVELS.map((l) => l.id), ['level01', 'level02', 'level03', 'level04', 'level05']);
   assert.equal(levelById('level02'), LEVEL02); assert.equal(levelById('level03'), LEVEL03);
   assert.equal(levelById('nope'), null);
   assert.equal(nextLevel('level01').id, 'level02');
   assert.equal(nextLevel(LEVELS[0]).id, 'level02', 'accepts a level object too');
   assert.equal(nextLevel('level02').id, 'level03');
   assert.equal(nextLevel('level03').id, 'level04');
-  assert.equal(nextLevel('level04'), null, 'no stage after the last');
+  assert.equal(nextLevel('level04').id, 'level05');
+  assert.equal(nextLevel('level05'), null, 'no stage after the last');
+  assert.deepEqual(LEVELS.filter((l) => l.final).map((l) => l.id), ['level05'], 'only the last stage is final');
   assert.equal(nextLevel('nope'), null);
   assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length);
 });

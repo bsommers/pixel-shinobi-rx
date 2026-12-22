@@ -17,6 +17,10 @@ export const TUNING = Object.freeze({
   comboWindow: 2,
   potionHeal: 2,
   guard: Object.freeze({ sight: 7, chase: 1.7, reach: 1.35, windup: 0.45, strike: 0.15, recover: 0.55, hurt: 0.3, notice: 1.0 }),
+  // the Iron Oni (src/sim/boss.js): body w x h, a low dash (dashH tall, so it can be jumped), timings in seconds; phase 3 scales times by `fast`
+  boss: Object.freeze({ w: 1.1, h: 2.3, dashH: 1.3, wake: 2, roar: 1.2, stalk: [0.7, 1.3], windup: 0.65, cutWindup: 0.5, cutReach: 2,
+    cutStrike: 0.18, cutRecover: 0.6, dashSpeed: 13, dashMax: 1.3, stagger: 1.1, leapV: 14, recover: 0.8, waveSpeed: 9, waveH: 0.8,
+    fast: 0.75, fastSpeed: 1.25, score: 2000, flurry: 3, spinWindup: 0.3, spinH: 1.5 }),
 });
 export const TILE_PX = 16;           // art pixels per tile
 // @pixel_ruins_action (raw-specs styles.md) plus the extra inks the renderer needs.

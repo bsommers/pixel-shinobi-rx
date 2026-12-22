@@ -3,8 +3,9 @@ import { LEVEL01 } from './level01.js';
 import { LEVEL02 } from './level02.js';
 import { LEVEL03 } from './level03.js';
 import { LEVEL04 } from './level04.js';
+import { LEVEL05 } from './level05.js';
 
-export const LEVELS = Object.freeze([LEVEL01, LEVEL02, LEVEL03, LEVEL04]);
+export const LEVELS = Object.freeze([LEVEL01, LEVEL02, LEVEL03, LEVEL04, LEVEL05]);
 
 /** The level with this id, or null. */
 export const levelById = (id) => LEVELS.find((l) => l.id === id) ?? null;

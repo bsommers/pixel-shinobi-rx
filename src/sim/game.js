@@ -5,6 +5,7 @@
 import { TUNING as T } from '../core/defs.js';
 import { parseLevel } from '../levels/level.js';
 import { LEVEL01 } from '../levels/level01.js';
+import { makeBoss, stepBoss, stepWaves, slashBosses } from './boss.js';
 
 export const DEFAULT_LEVEL = LEVEL01;
 const EPS = 1e-4;
@@ -16,11 +17,12 @@ function rng(seed) { // mulberry32
 
 /** Initial plain-data state (cloneable). Static map data lives in `map`, not here. */
 export function initState(level, map, seed = 1) {
-  const rand = rng(seed), guards = [], wisps = [];
+  const rand = rng(seed), guards = [], wisps = [], bosses = [];
   for (const e of level.entities ?? []) {
     const n = Math.max(1, Math.round(e.count ?? 1));
     for (let i = 0; i < n; i++) {
-      if (e.kind === 'guard') {
+      if (e.kind === 'boss') bosses.push(makeBoss({ ...e, x: e.x + i * 1.6 }, bosses.length, seed));
+      else if (e.kind === 'guard') {
         const x = e.x + i * 1.6;
         guards.push({ id: guards.length, x, y: e.y, vx: 0, vy: 0, face: rand() < 0.5 ? -1 : 1, hp: e.hp ?? 3, maxHp: e.hp ?? 3,
           speed: e.speed ?? 2, x0: x, range: e.range ?? 3, state: 'patrol', timer: 0, alert: false, dead: false, deadT: 0, struck: false, ground: false });
@@ -38,7 +40,7 @@ export function initState(level, map, seed = 1) {
     player: { x: map.spawn.x, y: map.spawn.y, vx: 0, vy: 0, face: 1, ground: true, coyote: 0, cut: false,
       hp, maxHp: hp, energy: T.energyMax, inv: 0, atkT: -1, atkCd: 0, hitIds: [], red: 1, blue: 1, prevHeal: false, prevMana: false,
       safe: { x: map.spawn.x, y: map.spawn.y } },
-    guards, wisps, pickups: map.pickups.map((p) => ({ ...p, taken: false })),
+    guards, wisps, bosses, waves: [], pickups: map.pickups.map((p) => ({ ...p, taken: false })),
   };
 }
 
@@ -139,10 +141,13 @@ function stepGuard(map, s, g, dt, ev) {
   moveBody(map, g, dt, hw, T.bodyH);
 }
 
+const BOSS_HELP = { moveBody, hurtPlayer, overlaps };
+
 function slashHits(s, ev) {
   const p = s.player, S = T.slash, hw = T.bodyW / 2;
   if (p.atkT < S.from || p.atkT > S.to) return;
   const x0 = p.face > 0 ? p.x : p.x - S.reach, x1 = p.face > 0 ? p.x + S.reach : p.x;
+  if (s.bosses.length) slashBosses(s, [x0, x1, p.y - 1.7, p.y - 0.1], ev, overlaps);
   for (const g of s.guards) {
     if (g.dead || p.hitIds.includes(g.id)) continue;
     if (!overlaps(x0, x1, p.y - 1.7, p.y - 0.1, g.x - hw, g.x + hw, g.y - T.bodyH, g.y)) continue;
@@ -181,6 +186,7 @@ export function step(map, s, dt, input = {}) {
   p.drop = Number.isFinite(input.dy) && input.dy > 0.5; // hold down to drop through one-way ledges
   moveBody(map, p, dt, hw, T.bodyH, { stepUp: true });
   p.x = Math.max(hw, Math.min(map.W - hw, p.x));
+  for (const b of s.bosses) if (!b.dead && b.state !== 'sleep') p.x = Math.max(b.a0 + hw, Math.min(b.a1 - hw, p.x)); // a woken boss locks his arena
 
   // katana
   p.atkCd = Math.max(0, p.atkCd - dt);
@@ -192,6 +198,8 @@ export function step(map, s, dt, input = {}) {
 
   // world
   for (const g of s.guards) stepGuard(map, s, g, dt, ev);
+  for (const b of s.bosses) stepBoss(map, s, b, dt, ev, BOSS_HELP);
+  if (s.waves.length) stepWaves(map, s, dt, ev, BOSS_HELP);
   const cy = p.y - T.bodyH / 2;
   for (const w of s.wisps) {
     w.y += w.dir * w.speed * dt;
@@ -211,7 +219,7 @@ export function step(map, s, dt, input = {}) {
 
   if (p.hp <= 0) { p.hp = 0; s.outcome = { win: false, reason: 'dead' }; ev.push('lose'); }
   else if (p.y > map.H + 1) { s.outcome = { win: false, reason: 'fell' }; ev.push('lose'); }
-  else if (Math.abs(map.goal.x - p.x) < T.goalRadius && Math.abs(map.goal.y - cy) < 1.1) {
+  else if (s.bosses.every((b) => b.dead) && Math.abs(map.goal.x - p.x) < T.goalRadius && Math.abs(map.goal.y - cy) < 1.1) {
     s.outcome = { win: true, reason: 'goal' };
     s.score = Math.max(0, Math.round(s.score + 1000 + p.hp * 100 - s.t * 5)); ev.push('win');
   }
@@ -258,7 +266,11 @@ function snapshot(s, map) {
     enemies: [
       ...s.guards.map((g) => ({ kind: 'guard', id: g.id, x: g.x, y: g.y, face: g.face, hp: g.hp, maxHp: g.maxHp, state: g.state, timer: g.timer, alert: g.alert, dead: g.dead, deadT: g.deadT, vx: g.vx })),
       ...s.wisps.map((w) => ({ kind: 'wisp', x: w.x, y: w.y })),
+      ...s.bosses.map((b) => ({ kind: 'boss', id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, face: b.face, hp: b.hp, maxHp: b.maxHp, state: b.state,
+        move: b.move, timer: b.timer, phase: b.phase, flash: b.flash, ground: b.ground, dead: b.dead, deadT: b.deadT, a0: b.a0, a1: b.a1 })),
     ],
+    waves: s.waves.map((w) => ({ x: w.x, y: w.y, dir: w.dir })),
+    sealed: s.bosses.some((b) => !b.dead),
     pickups: s.pickups.filter((k) => !k.taken).map((k) => ({ kind: k.kind, x: k.x, y: k.y })),
   };
 }
