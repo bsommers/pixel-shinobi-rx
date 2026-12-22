@@ -1,5 +1,5 @@
 ---
-status: COMPLETE (four biomes, the final boss and an ending): paused for a human playtest; the boss commits are local
+status: COMPLETE (four biomes, the final boss and an ending): paused for a human playtest; everything is pushed
 next: `npm start`, then fight the boss at http://localhost:4781/?level=level05 and judge the duel; play the other stages with `?level=level01` through `?level=level04`
 depends: [game-factory (scaffold, art-kit incl. sheet slicing, character-kit, audio-kit), raw-specs]
 ---
@@ -12,7 +12,7 @@ Third game in the hub: **Pixel Shinobi Rx**, a 2D side-scrolling pixel-art ninja
 
 ## In progress (2026-12-20)
 
-- None open. The final boss (Level 5-1) is done and awaiting a human playtest, along with the four biomes. Everything up to `439a491` is pushed; the boss commits (2026-12-21) are local.
+- None open. The final boss (Level 5-1) is done and awaiting a human playtest, along with the four biomes. Everything is pushed, through `dbe65d7`.
 
 ## Done (with evidence)
 
@@ -51,7 +51,7 @@ Third game in the hub: **Pixel Shinobi Rx**, a 2D side-scrolling pixel-art ninja
 
 1. Playtest: `npm start`, then http://localhost:4781/?level=level05. Is the duel fair and readable (the telegraph timing in `TUNING.boss`: windups 0.65 s, 0.5 s for the cut and 0.3 s for the spin; 16 hp)? Does the difficulty climb across the five stages? Listen to the boss theme and the four themes.
 2. After any tuning change: `npm test && npm run verify`, then `npm run build && npm run smoke:web`.
-3. Push the boss commits once approved.
+3. (Done: the boss commits were pushed on 2026-12-21.)
 4. Feature backlog, not yet decided with the user: the Sprite & Tileset Editor (in game-factory's sprite tool), more levels per biome, a run-total score across stages.
 
 ## Decisions (2026-12-20, all answered)

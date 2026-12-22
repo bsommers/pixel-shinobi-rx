@@ -1,5 +1,5 @@
 ---
-status: COMPLETE (the final boss and an ending): waiting on a human playtest; the boss commits are local
+status: COMPLETE (the final boss and an ending): waiting on a human playtest; everything is pushed
 next: `npm start`, then fight the Iron Oni at http://localhost:4781/?level=level05
 depends: [game-factory]
 ---
@@ -10,7 +10,7 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 
 ## Start here (about 2 minutes)
 
-1. Run `git status -sb`. Expect a clean tree, with `main` ahead of `origin/main` by the boss commits unless they have been pushed.
+1. Run `git status -sb`. Expect a clean tree, with `main` level with `origin/main`.
 2. Baseline: `npm test` (expect 278 pass) and `npm run verify` (expect `VERIFY OK`). Run them on the Linux build host when it answers ssh; otherwise run locally and say so.
 3. Read the "Gotchas" section of `CHECKPOINT.md` before changing kits, generated files or game-factory.
 
@@ -23,7 +23,6 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 ## Waiting on the user
 
 - **Playtest the duel:** are the telegraphs readable, and is he fair but hard? The bot sees the future, so it hardly gets hit; only a human can judge. Also the open questions from before: whether difficulty climbs across the stages, and how the music mix sounds (no one has listened to any theme yet, the boss theme included).
-- **Push** the boss commits once approved.
 - **What next:** the Sprite & Tileset Editor in game-factory, more levels, or a run-total score. Ask before starting.
 
 ## Don't
