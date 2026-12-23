@@ -7,7 +7,7 @@ import { LEVELS } from '../../src/levels/index.js';
 import { createAudio, mixGains, SAMPLE_RATE } from '../../src/audio/player.js';
 import { createBus } from '../../src/core/events.js';
 
-const simEvents = () => [...new Set(['game.js', 'boss.js'].flatMap((f) => [...readFileSync(new URL('../../src/sim/' + f, import.meta.url), 'utf8')
+const simEvents = () => [...new Set(['game.js', 'boss.js', 'barrels.js'].flatMap((f) => [...readFileSync(new URL('../../src/sim/' + f, import.meta.url), 'utf8')
   .matchAll(/ev\.push\('([a-z]+)'\)/g)].map((m) => m[1])))];
 
 test('every sim bus event has a sound', () => {

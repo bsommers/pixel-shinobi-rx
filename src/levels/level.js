@@ -6,13 +6,13 @@
 export const TILE_LEGEND = Object.freeze({
   '#': 'stone (solid)', S: 'stair block (solid)', '=': 'one-way ledge', '^': 'spikes (hazard)',
   '.': 'ruin wall (background)', ' ': 'dark void (background)', T: 'torch (background)', I: 'iron grate (background)',
-  R: 'kawara roof (one-way, castle)', N: 'Neo spawn (feet on the tile below)', D: 'exit gate (goal, 2 tiles tall)', r: 'red vial pickup', b: 'blue vial pickup',
+  R: 'kawara roof (one-way, castle)', N: 'Neo spawn (feet on the tile below)', D: 'exit gate (goal, 2 tiles tall)', r: 'red vial pickup', b: 'blue vial pickup', m: 'mallet pickup (smashes casks)',
 });
-export const ENTITY_KINDS = Object.freeze(['guard', 'wisp', 'boss']);
+export const ENTITY_KINDS = Object.freeze(['guard', 'wisp', 'boss', 'brute']);
 
 const SOLID = new Set(['#', 'S']);
 
-/** What a marker tile (N, r, b) leaves behind: the backdrop of its left, right, upper or lower neighbour ('.' wall or ' ' open sky), else '.'. */
+/** What a marker tile (N, r, b, m) leaves behind: the backdrop of its left, right, upper or lower neighbour ('.' wall or ' ' open sky), else '.'. */
 function backdrop(cell, c, r) {
   for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const ch = cell[r + dr]?.[c + dc]; if (ch === '.' || ch === ' ') return ch; }
   return '.';
@@ -38,7 +38,7 @@ export function parseLevel(def = {}) {
     const ch = cell[r][c];
     if (ch === 'N') { spawn ??= { x: c + 0.5, y: r + 1 }; cell[r][c] = backdrop(cell, c, r); }
     else if (ch === 'D') doors.push({ c, r });
-    else if (ch === 'r' || ch === 'b') { pickups.push({ kind: ch === 'r' ? 'red' : 'blue', x: c + 0.5, y: r + 0.5 }); cell[r][c] = backdrop(cell, c, r); }
+    else if (ch === 'r' || ch === 'b' || ch === 'm') { pickups.push({ kind: { r: 'red', b: 'blue', m: 'mallet' }[ch], x: c + 0.5, y: r + 0.5 }); cell[r][c] = backdrop(cell, c, r); }
   }
   if (doors.length) { const top = Math.min(...doors.map((d) => d.r)), bot = Math.max(...doors.map((d) => d.r)); goal ??= { x: doors[0].c + 0.5, y: (top + bot + 1) / 2 }; }
   spawn ??= { x: 1.5, y: H - 1 };

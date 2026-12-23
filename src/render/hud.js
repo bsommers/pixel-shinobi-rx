@@ -39,6 +39,12 @@ export function drawHud(g, { W, H = 540, s, map, time, title, portrait, hasNext 
     g.font = FONT(8); g.fillStyle = P.paper; g.fillText(String(n), x + 23, 98); // 8 px: the pixel font's native size fits inside the slot
     g.fillStyle = '#8a96a3'; g.fillText(key, x + 3, 79);
   }
+  // mallet time left (under the energy bar while it lasts)
+  if (p.mallet > 0) {
+    const k = p.mallet / T.mallet.dur;
+    g.fillStyle = Math.floor(time * 8) % 2 && p.mallet < 2 ? '#8a6a3a' : '#ffc85a'; g.font = FONT(8); g.fillText('MALLET', 176, 76);
+    frame(g, 226, 74, 100, 10); g.fillStyle = '#3a2a14'; g.fillRect(229, 77, 94, 4); g.fillStyle = '#ffc85a'; g.fillRect(229, 77, 94 * k, 4);
+  }
   // combo (right of the vial slots: the pixel font is too wide for the portrait column) + score
   if (s.combo >= 2) {
     g.globalAlpha = Math.min(1, s.comboT / 0.4); g.fillStyle = P.amber; g.font = FONT(13);

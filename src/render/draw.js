@@ -14,6 +14,7 @@ import { createNeoSheet } from './neo-sheet.js';
 export const ZOOM = 2;
 const U = TILE_PX * ZOOM; // screen px per tile
 const SKY_PARALLAX = 0.3;
+const BRUTE_SCALE = 1.3; // the Cask Brute over the 20x32 rig (his sim body is TUNING.brute.w x h)
 const ONI_SCALE = 1.45; // the Iron Oni is drawn this much larger than the 20x32 rig (his sim body is TUNING.boss.w x h) // outdoor night skies scroll at 30% of the camera
 // Outdoor biomes: their painter's parallax sky and moon, the moon's screen spot, and the night tint laid over the scene.
 const OUTDOOR = {
@@ -113,6 +114,7 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       // pickups (bobbing vials)
       for (const k of s.pickups) {
         const bx = X(k.x), by = Y(k.y) + Math.sin(time * 3 + k.x) * 3;
+        if (k.kind === 'mallet') { glow(bx, by, 1.1 * U, 'rgba(255,200,90,A)', 0.45); mallet(bx - 0.1 * U, by + 0.35 * U, 0.35, 0.8); continue; }
         glow(bx, by, 0.8 * U, k.kind === 'red' ? 'rgba(216,50,60,A)' : 'rgba(58,123,213,A)', 0.35);
         vial(g, bx, by, k.kind);
       }
@@ -132,10 +134,16 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
       }
       for (const e of s.enemies) if (e.kind === 'boss') drawBoss(e, dt, X(e.x), Y(e.y));
       for (const w of s.waves ?? []) shockwave(X(w.x), Y(w.y), w.dir);
+      for (const e of s.enemies) if (e.kind === 'brute') drawBrute(e, dt, X(e.x), Y(e.y));
+      for (const c of s.barrels ?? []) cask(X(c.x), Y(c.y) - T.cask.r * U, c.rot);
       // Neo (blinks while invulnerable)
       const blink = p.inv > 0 && Math.floor(time * 20) % 2 === 0;
       if (!blink) sprite('neo', 'neo', { ...p, win: !!s.outcome?.win }, dt, X(p.x), Y(p.y), 1, p.atk >= 0 ? p.face : 0);
-      if (p.atk >= 0) slashArc(X(p.x), Y(p.y) - 0.95 * U, p.face, p.atk / T.slash.dur, 'rgba(124,232,255,1)', 6);
+      if (p.mallet > 0) { // the mallet: carried on the shoulder, swung overhead and down in front; it blinks in its last 2 s
+        const k = p.atk >= 0 && p.swingM ? Math.min(1, p.atk / T.mallet.to) : -1, ang = k < 0 ? -0.45 : -2.1 + 4.0 * (1 - (1 - k) ** 2);
+        if (!(p.mallet < 2 && Math.floor(time * 8) % 2)) mallet(X(p.x) + p.face * 0.2 * U, Y(p.y) - 1.0 * U, p.face * ang, 1);
+        if (k >= 0) slashArc(X(p.x), Y(p.y) - 0.8 * U, p.face, p.atk / T.mallet.swing, 'rgba(255,200,90,1)', 7, T.mallet.reach);
+      } else if (p.atk >= 0) slashArc(X(p.x), Y(p.y) - 0.95 * U, p.face, p.atk / T.slash.dur, 'rgba(124,232,255,1)', 6);
       // wisps
       for (const e of s.enemies) if (e.kind === 'wisp') {
         const wx = X(e.x), wy = Y(e.y);
@@ -197,6 +205,43 @@ export function createRenderer(canvas, { neoArt = () => '32bit' } = {}) {
     if (e.state === 'stagger') { g.fillStyle = '#ffd24a'; for (let i = 0; i < 3; i++) { const a = time * 5 + i * 2.1; g.fillRect(ex + Math.cos(a) * 0.7 * U - 2, ey - (B.h + 0.3) * U + Math.sin(a) * 4, 4, 4); } }
     if (e.state === 'cut') slashArc(ex, ey - 1.2 * U, e.face, 1 - Math.max(0, e.timer) / B.cutStrike, '#ff8a6a', 7, B.cutReach);
     if (e.state === 'spin') for (const f of [-1, 1]) slashArc(ex, ey - 0.8 * U, f, 1 - Math.max(0, e.timer) / B.cutStrike, '#ff8a6a', 6, B.cutReach);
+  }
+  function drawBrute(e, dt, ex, ey) {
+    const v = viewFor('k' + e.id).update({ x: e.x, y: e.y, mode: 'ground', stunned: false }, dt);
+    const set = cast.brute[e.face > 0 ? 'right' : 'left'], frames = e.state === 'lift' ? set.idle : set[v.anim] ?? set.idle, fr = frames[v.index % frames.length];
+    const w = SPRITE_W * ZOOM * BRUTE_SCALE, h = SPRITE_H * ZOOM * BRUTE_SCALE, draw = (a) => { g.globalAlpha = a; g.drawImage(fr, Math.round(ex - w / 2), Math.round(ey - (FOOT_ROW + 1) * ZOOM * BRUTE_SCALE), w, h); g.globalAlpha = 1; };
+    if (e.dead) { if (e.deadT < 1) { draw(1 - e.deadT); smoke(ex, ey - U, e.deadT); } return; }
+    if (e.state === 'lift') { // the telegraph: the cask rises over his head, a "!" above it
+      const k = 1 - Math.max(0, e.timer) / T.brute.lift;
+      cask(ex + e.face * 0.2 * U, ey - (T.brute.h + 0.2 + 0.4 * k) * U, k * 3);
+      g.fillStyle = '#ff4a4a'; g.font = 'bold 20px monospace'; g.textAlign = 'center'; g.fillText('!', ex, ey - (T.brute.h + 1.4) * U); g.textAlign = 'left';
+    }
+    draw(1);
+    if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; draw(e.flash / 0.15 * 0.8); g.globalCompositeOperation = 'source-over'; }
+    if (e.state !== 'idle' && e.hp < e.maxHp) { g.fillStyle = '#000a'; g.fillRect(ex - 16, ey - (T.brute.h + 0.25) * U, 32, 4); g.fillStyle = P.hpRed; g.fillRect(ex - 16, ey - (T.brute.h + 0.25) * U, 32 * e.hp / e.maxHp, 4); }
+  }
+  function cask(cx, cy, rot) { // an iron-banded sake cask seen end-on, rolling: a wooden disc, two hoops and a spinning stave mark
+    const r = T.cask.r * U;
+    g.globalCompositeOperation = 'lighter'; glow(cx, cy, r * 2.2, 'rgba(245,158,45,A)', 0.18); g.globalCompositeOperation = 'source-over'; // warm read on dark stone
+    g.fillStyle = '#f0d4a0'; g.beginPath(); g.arc(cx, cy, r + 2, 0, Math.PI * 2); g.fill();   // light rim
+    g.fillStyle = '#3a2414'; g.beginPath(); g.arc(cx, cy, r + 1, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c4884a'; g.beginPath(); g.arc(cx, cy, r - 1, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#5a5f6a'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r - 2, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#c89a5a'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r * 0.45, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#4a2e1a'; g.lineWidth = 2;
+    for (const a of [rot, rot + Math.PI / 2]) { g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5); g.lineTo(cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2)); g.stroke(); }
+    g.fillStyle = '#d8b48a'; g.fillRect(Math.round(cx - r * 0.5), Math.round(cy - r * 0.7), 3, 2); // highlight
+  }
+  function mallet(hx, hy, ang, sc) { // a wooden war mallet: handle from the hand (hx, hy), head at the far end; ang 0 = straight up
+    g.save(); g.translate(hx, hy); g.rotate(ang); g.scale(sc, sc);
+    const L = 1.15 * U, hw = 0.32 * U, hh = 0.24 * U;
+    g.fillStyle = '#2a1a10'; g.fillRect(-3, -L, 6, L + 3);
+    g.fillStyle = '#7a4e2a'; g.fillRect(-2, -L, 4, L + 2);
+    g.fillStyle = '#2a1a10'; g.fillRect(-hw - 1, -L - hh - 1, 2 * hw + 2, 2 * hh + 2);
+    g.fillStyle = '#b07a44'; g.fillRect(-hw, -L - hh, 2 * hw, 2 * hh);
+    g.fillStyle = '#5a5f6a'; g.fillRect(-hw, -L - hh, 3, 2 * hh); g.fillRect(hw - 3, -L - hh, 3, 2 * hh); // iron caps
+    g.fillStyle = '#e0b07a'; g.fillRect(-hw + 4, -L - hh + 2, 2 * hw - 8, 2);
+    g.restore();
   }
   function shockwave(wx, wy, dir) { // a low crescent of dust and red light rolling along the floor
     const h = T.boss.waveH * U;

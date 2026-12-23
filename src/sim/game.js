@@ -6,6 +6,7 @@ import { TUNING as T } from '../core/defs.js';
 import { parseLevel } from '../levels/level.js';
 import { LEVEL01 } from '../levels/level01.js';
 import { makeBoss, stepBoss, stepWaves, slashBosses } from './boss.js';
+import { makeBrute, stepBarrels, swingBarrels } from './barrels.js';
 
 export const DEFAULT_LEVEL = LEVEL01;
 const EPS = 1e-4;
@@ -17,11 +18,12 @@ function rng(seed) { // mulberry32
 
 /** Initial plain-data state (cloneable). Static map data lives in `map`, not here. */
 export function initState(level, map, seed = 1) {
-  const rand = rng(seed), guards = [], wisps = [], bosses = [];
+  const rand = rng(seed), guards = [], wisps = [], bosses = [], brutes = [];
   for (const e of level.entities ?? []) {
     const n = Math.max(1, Math.round(e.count ?? 1));
     for (let i = 0; i < n; i++) {
       if (e.kind === 'boss') bosses.push(makeBoss({ ...e, x: e.x + i * 1.6 }, bosses.length, seed));
+      else if (e.kind === 'brute') { if (i === 0) brutes.push(makeBrute(e, brutes.length)); } // one per tower: count never stacks brutes
       else if (e.kind === 'guard') {
         const x = e.x + i * 1.6;
         guards.push({ id: guards.length, x, y: e.y, vx: 0, vy: 0, face: rand() < 0.5 ? -1 : 1, hp: e.hp ?? 3, maxHp: e.hp ?? 3,
@@ -38,9 +40,9 @@ export function initState(level, map, seed = 1) {
   return {
     t: 0, ticks: 0, score: 0, outcome: null, kills: 0, takedowns: 0, combo: 0, comboT: 0, hitCount: 0,
     player: { x: map.spawn.x, y: map.spawn.y, vx: 0, vy: 0, face: 1, ground: true, coyote: 0, cut: false,
-      hp, maxHp: hp, energy: T.energyMax, inv: 0, atkT: -1, atkCd: 0, hitIds: [], red: 1, blue: 1, prevHeal: false, prevMana: false,
+      hp, maxHp: hp, energy: T.energyMax, inv: 0, atkT: -1, atkCd: 0, hitIds: [], mallet: 0, swingM: false, red: 1, blue: 1, prevHeal: false, prevMana: false,
       safe: { x: map.spawn.x, y: map.spawn.y } },
-    guards, wisps, bosses, waves: [], pickups: map.pickups.map((p) => ({ ...p, taken: false })),
+    guards, wisps, bosses, waves: [], brutes, barrels: [], caskId: 0, smashed: 0, pickups: map.pickups.map((p) => ({ ...p, taken: false })),
   };
 }
 
@@ -144,10 +146,11 @@ function stepGuard(map, s, g, dt, ev) {
 const BOSS_HELP = { moveBody, hurtPlayer, overlaps };
 
 function slashHits(s, ev) {
-  const p = s.player, S = T.slash, hw = T.bodyW / 2;
+  const p = s.player, M = p.swingM, S = M ? T.mallet : T.slash, hw = T.bodyW / 2;
   if (p.atkT < S.from || p.atkT > S.to) return;
-  const x0 = p.face > 0 ? p.x : p.x - S.reach, x1 = p.face > 0 ? p.x + S.reach : p.x;
+  const x0 = p.face > 0 ? p.x - (M ? 0.3 : 0) : p.x - S.reach, x1 = p.face > 0 ? p.x + S.reach : p.x + (M ? 0.3 : 0);
   if (s.bosses.length) slashBosses(s, [x0, x1, p.y - 1.7, p.y - 0.1], ev, overlaps);
+  if (s.brutes.length || (M && s.barrels.length)) swingBarrels(s, [x0, x1, p.y - (M ? 2 : 1.7), p.y + (M ? 0.1 : -0.1)], ev, overlaps, M);
   for (const g of s.guards) {
     if (g.dead || p.hitIds.includes(g.id)) continue;
     if (!overlaps(x0, x1, p.y - 1.7, p.y - 0.1, g.x - hw, g.x + hw, g.y - T.bodyH, g.y)) continue;
@@ -155,7 +158,7 @@ function slashHits(s, ev) {
     const behind = !g.alert && g.face === Math.sign(g.x - p.x);
     s.combo = s.comboT > 0 ? s.combo + 1 : 1; s.comboT = T.comboWindow;
     if (behind) { g.hp = 0; s.takedowns++; s.score += 300; ev.push('takedown'); }
-    else { g.hp -= 1; g.alert = true; g.state = 'hurt'; g.timer = T.guard.hurt; g.vx = p.face * 5; ev.push('strike'); }
+    else { g.hp -= M ? T.mallet.damage : 1; g.alert = true; g.state = 'hurt'; g.timer = T.guard.hurt; g.vx = p.face * 5; ev.push('strike'); }
     s.score += 50 * s.combo;
     if (g.hp <= 0) { g.dead = true; g.vx = 0; s.kills++; s.score += 100; ev.push('kill'); }
   }
@@ -188,10 +191,11 @@ export function step(map, s, dt, input = {}) {
   p.x = Math.max(hw, Math.min(map.W - hw, p.x));
   for (const b of s.bosses) if (!b.dead && b.state !== 'sleep') p.x = Math.max(b.a0 + hw, Math.min(b.a1 - hw, p.x)); // a woken boss locks his arena
 
-  // katana
-  p.atkCd = Math.max(0, p.atkCd - dt);
-  if (input.attack && p.atkT < 0 && p.atkCd <= 0 && p.energy >= T.slash.cost) { p.atkT = 0; p.atkCd = T.slash.cooldown; p.energy -= T.slash.cost; p.hitIds = []; ev.push('slash'); }
-  if (p.atkT >= 0) { p.atkT += dt; slashHits(s, ev); if (p.atkT > T.slash.dur) p.atkT = -1; }
+  // katana, or the mallet while it lasts (heavier, slower, free, smashes casks)
+  p.atkCd = Math.max(0, p.atkCd - dt); p.mallet = Math.max(0, p.mallet - dt);
+  if (input.attack && p.atkT < 0 && p.atkCd <= 0 && p.mallet > 0) { p.atkT = 0; p.swingM = true; p.atkCd = T.mallet.cooldown; p.hitIds = []; ev.push('swing'); }
+  else if (input.attack && p.atkT < 0 && p.atkCd <= 0 && p.energy >= T.slash.cost) { p.atkT = 0; p.swingM = false; p.atkCd = T.slash.cooldown; p.energy -= T.slash.cost; p.hitIds = []; ev.push('slash'); }
+  if (p.atkT >= 0) { p.atkT += dt; slashHits(s, ev); if (p.atkT > (p.swingM ? T.mallet.swing : T.slash.dur)) p.atkT = -1; }
   p.energy = Math.min(T.energyMax, p.energy + T.energyRegen * dt);
   p.inv = Math.max(0, p.inv - dt);
   s.comboT = Math.max(0, s.comboT - dt); if (s.comboT === 0) s.combo = 0;
@@ -200,13 +204,14 @@ export function step(map, s, dt, input = {}) {
   for (const g of s.guards) stepGuard(map, s, g, dt, ev);
   for (const b of s.bosses) stepBoss(map, s, b, dt, ev, BOSS_HELP);
   if (s.waves.length) stepWaves(map, s, dt, ev, BOSS_HELP);
+  if (s.brutes.length || s.barrels.length) stepBarrels(map, s, dt, ev, BOSS_HELP);
   const cy = p.y - T.bodyH / 2;
   for (const w of s.wisps) {
     w.y += w.dir * w.speed * dt;
     if (w.y < w.lo) { w.y = 2 * w.lo - w.y; w.dir = 1; } else if (w.y > w.hi) { w.y = 2 * w.hi - w.y; w.dir = -1; }
     if (p.inv <= 0 && p.hp > 0 && Math.abs(w.x - p.x) < T.hitRadius && Math.abs(w.y - cy) < T.hitRadius + 0.45) hurtPlayer(s, 1, w.x, ev);
   }
-  for (const k of s.pickups) if (!k.taken && Math.abs(k.x - p.x) < 0.7 && Math.abs(k.y - cy) < 1.2) { k.taken = true; p[k.kind]++; s.score += 25; ev.push('pickup'); }
+  for (const k of s.pickups) if (!k.taken && Math.abs(k.x - p.x) < 0.7 && Math.abs(k.y - cy) < 1.2) { k.taken = true; s.score += 25; if (k.kind === 'mallet') { p.mallet = T.mallet.dur; ev.push('mallet'); } else { p[k.kind]++; ev.push('pickup'); } }
 
   // hazards and checkpoints
   if (touchesSpikes(map, p)) {
@@ -261,15 +266,18 @@ function snapshot(s, map) {
     t: s.t, world: { w: map.W, h: map.H }, goal: { ...map.goal }, outcome: s.outcome, score: s.score,
     combo: s.combo, comboT: s.comboT, kills: s.kills, takedowns: s.takedowns,
     player: { x: p.x, y: p.y, vx: p.vx, vy: p.vy, hp: p.hp, maxHp: p.maxHp, energy: p.energy, face: p.face, ground: p.ground,
-      mode: p.ground ? 'ground' : 'air', atk: p.atkT, inv: p.inv, red: p.red, blue: p.blue,
+      mode: p.ground ? 'ground' : 'air', atk: p.atkT, inv: p.inv, red: p.red, blue: p.blue, mallet: p.mallet, swingM: p.swingM,
       crouch: !!p.drop && p.ground && Math.abs(p.vx) < 0.1 }, // visual only: Down held while standing
     enemies: [
       ...s.guards.map((g) => ({ kind: 'guard', id: g.id, x: g.x, y: g.y, face: g.face, hp: g.hp, maxHp: g.maxHp, state: g.state, timer: g.timer, alert: g.alert, dead: g.dead, deadT: g.deadT, vx: g.vx })),
       ...s.wisps.map((w) => ({ kind: 'wisp', x: w.x, y: w.y })),
       ...s.bosses.map((b) => ({ kind: 'boss', id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, face: b.face, hp: b.hp, maxHp: b.maxHp, state: b.state,
         move: b.move, timer: b.timer, phase: b.phase, flash: b.flash, ground: b.ground, dead: b.dead, deadT: b.deadT, a0: b.a0, a1: b.a1 })),
+      ...s.brutes.map((b) => ({ kind: 'brute', id: b.id, x: b.x, y: b.y, face: b.face, hp: b.hp, maxHp: b.maxHp, state: b.state, timer: b.timer,
+        flash: b.flash, dead: b.dead, deadT: b.deadT })),
     ],
     waves: s.waves.map((w) => ({ x: w.x, y: w.y, dir: w.dir })),
+    barrels: s.barrels.map((c) => ({ id: c.id, x: c.x, y: c.y, vx: c.dir * c.speed, ground: c.ground, rot: c.rot })), smashed: s.smashed,
     sealed: s.bosses.some((b) => !b.dead),
     pickups: s.pickups.filter((k) => !k.taken).map((k) => ({ kind: k.kind, x: k.x, y: k.y })),
   };

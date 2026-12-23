@@ -16,7 +16,7 @@ test('paintLevel covers every pixel of level01 opaquely and is deterministic', (
 
 test('walkable stone tops are lit: brighter than the rock below them', () => {
   const map = parseLevel(LEVEL01), p = paintLevel(map), lum = (x, y) => { const i = (y * p.w + x) * 4; return p.rgba[i] + p.rgba[i + 1] + p.rgba[i + 2]; };
-  const x = 20 * TILE_PX + 5, top = 9 * TILE_PX + 1;                 // upper terrace surface at column 20
+  const x = 20 * TILE_PX + 5, top = 17 * TILE_PX + 1;                // upper terrace surface at column 20 (row 17: level 1 grew 8 rows on top)
   assert.ok(lum(x, top) > lum(x, top + 3 * TILE_PX), 'top edge highlight');
 });
 

@@ -1,6 +1,6 @@
 // Difficulty = pure transform of a LevelDef. Medium is the identity; unknown tiers fall back to medium.
 // Two shapes are understood:
-//   generic     optional entities[{x,y,hp?,speed?,count?}]; hp/speed/count scale with the tier. No entities => clone + stamp, never throws.
+//   generic     optional entities[{x,y,hp?,speed?,count?,every?}]; hp/speed/count/every scale with the tier. No entities => clone + stamp, never throws.
 //   MicroMaze   tiles+waves+registers (detected by shape): the original tuned scaling, see examples/micromaze-transforms.js.
 import { isMicroMaze, microMazeDifficulty } from './examples/micromaze-transforms.js';
 
@@ -32,6 +32,7 @@ export function applyDifficulty(level, difficulty) {
       if (typeof e.hp === 'number') e.hp = r(e.hp * m.hp);
       if (typeof e.speed === 'number') e.speed = Math.round(e.speed * m.speed * 10) / 10;
       if (typeof e.count === 'number') e.count = r(e.count * m.count);
+      if (typeof e.every === 'number') e.every = Math.round(e.every * m.every * 100) / 100; // a thrower's interval
     }
   }
   if (out && typeof out === 'object') out.difficulty = d;

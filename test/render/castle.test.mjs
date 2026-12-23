@@ -40,5 +40,6 @@ test('castle lanterns are listed for the light pass; sky and moon are determinis
 
 test('Stone Ruins pixels are unchanged by the castle work (pinned hash of the level01 layer)', () => {
   const p = paintLevel(parseLevel(LEVEL01));
-  assert.equal(createHash('sha256').update(p.rgba).digest('hex'), '6ca08408937e9c9774b9ab3dc098b9b8ed19f117e820f045b27c85710ad94d24');
+  assert.equal(createHash('sha256').update(p.rgba).digest('hex'), 'd4faf1c2abfb3233eedacac2083884daa87bc7025f8f2bc89d7fb0b1f5067239');
+  // re-pinned 2026-12-22: level 1 was rebuilt with the barrel tower (docs/plans/barrel-tower.md)
 });

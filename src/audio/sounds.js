@@ -47,6 +47,22 @@ export const SHINOBI_SFX = {
     v({ src: 'sine', dur: 0.42, gain: 0.4, t: 0.04, f: [90, 28] });
     v({ src: 'noise', dur: 0.38, gain: 0.14, t: 0.06, f: 1, filters: [{ type: 'lp', f: 700, q: 0.7 }] });
   },
+  // the barrel tower (src/sim/barrels.js): the Brute's grunt and heave, a wooden crack, a little vault chime, the mallet fanfare, a heavy whoosh
+  throw: (v) => {
+    v({ src: 'saw', dur: 0.16, gain: 0.12, att: 0.01, f: [150, 95], filters: [{ type: 'lp', f: 700, q: 1.5 }] });
+    v({ src: 'noise', dur: 0.18, gain: 0.1, t: 0.05, f: 1, filters: [{ type: 'bp', f: [400, 900], q: 1 }] });
+  },
+  smash: (v) => {
+    v({ src: 'noise', dur: 0.22, gain: 0.3, att: 0.001, f: 1, filters: [{ type: 'bp', f: [1800, 500], q: 1.2 }] });
+    v({ src: 'square', dur: 0.08, gain: 0.08, f: [300, 120], filters: [{ type: 'lp', f: 1500, q: 0.7 }] });
+    v({ src: 'noise', dur: 0.12, gain: 0.12, t: 0.06, f: 1, filters: [{ type: 'hp', f: 2500, q: 0.7 }] });
+  },
+  vault: (v, { arp }) => arp(v, [84, 91], 0.05, { src: 'triangle', dur: 0.08, gain: 0.14 }),
+  mallet: (v, { arp }) => arp(v, [60, 64, 67, 72, 76], 0.05, { src: 'square', dur: 0.09, gain: 0.12, lp: 3000 }),
+  swing: (v) => {
+    v({ src: 'noise', dur: 0.2, gain: 0.26, att: 0.01, f: 1, filters: [{ type: 'bp', f: [400, 1400], q: 1.1 }] });
+    v({ src: 'sine', dur: 0.12, gain: 0.08, t: 0.03, f: [180, 90] });
+  },
 };
 
 /** Sim bus event -> SFX recipe name (win/lose play jingles on the music bus instead). */
@@ -54,6 +70,7 @@ export const EVENT_SFX = {
   jump: 'jump', slash: 'slash', strike: 'strike', takedown: 'takedown', kill: 'kill',
   hit: 'hit', alert: 'alert', pickup: 'pickup', potion: 'potion',
   roar: 'roar', bosshit: 'bosshit', slam: 'slam', bossdown: 'bossdown',
+  throw: 'throw', smash: 'smash', vault: 'vault', mallet: 'mallet', swing: 'swing',
 };
 /** Sim bus event -> jingle name. */
 export const EVENT_JINGLE = { win: 'win', lose: 'lose' };

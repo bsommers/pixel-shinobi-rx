@@ -66,5 +66,25 @@ export const ONI = humanoidSpec('oni', {
   },
 }, { build: 'wide', outline: '#d06a5a' });
 
-export const SPRITE_SPECS = { neo: NEO, guard: GUARD, oni: ONI }; // tools/sprites.mjs export name
+// The Cask Brute (src/sim/barrels.js): the wide build as a big bare-chested ruffian in a dark mawashi-style belt, a topknot, a
+// bristling beard and a rope sash, sleeves rolled. draw.js scales him up (BRUTE_SCALE) over the 20x32 rig.
+export const BRUTE = humanoidSpec('brute', {
+  skin: '#c98a5e', skin_hi: '#e0a77a', eye: '#1a1410', hair: '#1a1410', beard: '#2a1e16', torso: '#c98a5e', belt: '#3a2a4a', rope: '#d8c48a',
+  arm: '#c98a5e', glove: '#8a5a3a', legs: '#3a2a4a', boot: '#2a2018',
+}, {
+  torso: (p, pal, o, bob, b) => {
+    p.rect(b.tx, b.torsoY + bob, b.tw, 8, pal.skin);
+    p.hline(b.tx + 1, b.torsoY + 1 + bob, b.tw - 2, pal.skin_hi);                 // chest highlight
+    p.vline(b.tx + (b.tw >> 1), b.torsoY + 2 + bob, 3, pal.glove);                // chest crease
+    p.rect(b.tx, b.torsoY + 6 + bob, b.tw, 2, pal.belt); p.hline(b.tx, b.torsoY + 6 + bob, b.tw, pal.rope); // mawashi + rope
+  },
+  head: (p, pal, o, top, b) => {
+    p.rect(b.hx, top, 6, 7, pal.skin);
+    p.hline(b.hx, top - 1, 6, pal.hair); p.rect(b.hx + 2, top - 3, 2, 2, pal.hair); // slicked hair + topknot
+    p.set(b.hx + 2, top + 2, pal.eye); p.set(b.hx + 4, top + 2, pal.eye);
+    p.hline(b.hx + 1, top + 4, 4, pal.skin_hi); p.hline(b.hx, top + 5, 6, pal.beard); p.hline(b.hx + 1, top + 6, 4, pal.beard); // grin, beard
+  },
+}, { build: 'wide', outline: '#d8b48a' });
+
+export const SPRITE_SPECS = { neo: NEO, guard: GUARD, oni: ONI, brute: BRUTE }; // tools/sprites.mjs export name
 export const buildCast = () => buildFacingSprites(SPRITE_SPECS);

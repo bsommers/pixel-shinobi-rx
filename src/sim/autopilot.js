@@ -28,6 +28,14 @@ function gapAhead(g, p, dir) {
   return !firm(c1) && !m.solid(c1, r - 1);
 }
 
+/** A 1-tile step (solid, with headroom above) within 2 tiles of Neo's feet: -1 or 1 toward it, else 0. Steps are how towers are climbed. */
+function stepNear(g, p) {
+  const m = g.map; if (!m) return 0;
+  const r = Math.round(p.y), c0 = Math.floor(p.x);
+  for (const d of [1, -1, 2, -2]) { const c = c0 + d; if (m.solid(c, r - 1) && !m.solid(c, r - 2) && !m.solid(c, r - 3)) return Math.sign(d); }
+  return 0;
+}
+
 /** Competent default policy: used for the tail of every plan and as the tie-winning first candidate. */
 export function policy(g) {
   const s = g.snapshot(), p = s.player;
@@ -42,13 +50,21 @@ export function policy(g) {
     if (boss.state === 'dash' && Math.sign(-bx) === boss.face && ad < 4.5) dodge = true;
     for (const w of s.waves ?? []) if (Math.sign(p.x - w.x) === w.dir && Math.abs(p.x - w.x) < 2.2) dodge = true;
   }
+  for (const c of s.barrels ?? []) { // a cask rolling at Neo on his floor: smash it with the mallet, else hop it
+    const dx = c.x - p.x;
+    if (!c.ground || Math.abs(c.y - p.y) > 0.3 || Math.abs(dx) > 2.4 || (Math.sign(dx) === Math.sign(c.vx) && Math.abs(dx) > 0.6)) continue;
+    if (p.mallet > 0) { threat = true; if (Math.sign(dx) === p.face) attack = true; else if (Math.abs(dx) > 0.8) dir = Math.sign(dx) * 0.2; }
+    else if (Math.abs(dx) < 1.9) dodge = true;
+  }
   for (const e of s.enemies) {
-    if (e.kind !== 'guard' || e.dead) continue;
+    if ((e.kind !== 'guard' && e.kind !== 'brute') || e.dead) continue;
     const dx = e.x - p.x;
     if (Math.abs(e.y - p.y) < 1.3 && Math.abs(dx) < T.slash.reach + 0.2) { threat = true; if (Math.sign(dx) === p.face || Math.abs(dx) < 0.3) attack = true; }
   }
-  const jump = (p.ground && (dodge || (dir !== 0 && (wallAhead(g, p, dir) || gapAhead(g, p, dir))))) || (p.vy < 0 && !p.ground);
-  return { dx: dir, dy: 0, jump, attack, heal: p.hp <= 2 && p.red > 0, mana: threat && p.energy < T.slash.cost * 2 && p.blue > 0 };
+  let climb = p.ground && !!g.map && !g.map.solid(Math.floor(p.x), Math.floor(p.y - 2.5)) && navOf(g, p.x, p.y - 2) < navOf(g, p.x, p.y) - 0.25; // the route goes up from here (rows cost 0.25 on the nav field): hop onto the ledge above
+  if (climb && !dodge) { const st = stepNear(g, p); if (st) { dir = st; climb = false; } } // ...from the 1-tile step beside us, if there is one
+  const jump = (p.ground && (dodge || climb || (dir !== 0 && (wallAhead(g, p, dir) || gapAhead(g, p, dir))))) || (p.vy < 0 && !p.ground);
+  return { dx: dir, dy: 0, jump, attack, heal: p.hp <= 2 && p.red > 0, mana: threat && !(p.mallet > 0) && p.energy < T.slash.cost * 2 && p.blue > 0 };
 }
 
 const bossHp = (s) => s.enemies.reduce((n, e) => n + (e.kind === 'boss' ? e.hp : 0), 0);

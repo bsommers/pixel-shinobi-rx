@@ -121,7 +121,7 @@ test('size 2 chains the level: one spawn, one exit, twice the guards, and the po
 
 test('nav field decreases toward the exit along level01 and is finite on the floor', () => {
   const g = createGame({ seed: 1 });
-  const a = g.nav(3.5, 13), b = g.nav(20, 9), c = g.nav(60, 13);
+  const a = g.nav(3.5, 21), b = g.nav(20, 17), c = g.nav(60, 21); // level 1 grew 8 rows on top for the barrel tower
   assert.ok(a > b && b > c && c > 0, [a, b, c].join(' '));
 });
 

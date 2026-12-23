@@ -3,8 +3,10 @@
 > **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/pixel-shinobi-rx.md)) for how this repo fits with the others.
 
 A 2D side-scrolling pixel-art ninja stealth/action platformer. Neo slips through **Level 1-2: Stone Ruins**: mossy terraces,
-stairs, spike pits, a flooded crypt crossed on ledges, drifting spirit wisps and four shadow-ninja guards, with torchlight and a retro HUD (portrait, segmented health,
-energy, red/blue vials, combo, minimap). Clear it and the banner offers **Level 2-1: Japanese Castle**
+stairs, spike pits, a flooded crypt crossed on ledges, a drifting spirit wisp and three shadow-ninja guards, then **the barrel tower**:
+four storeys of stone, climbed by the stairs in a chimney at alternate ends, while **the Cask Brute** on the top tier rolls iron-banded
+sake casks down at you. Casks zig-zag down the tower; hop them (+100) or grab the **mallet** at the tower foot and smash them (+200)
+for 10 seconds. Torchlight and a retro HUD (portrait, segmented health, energy, red/blue vials, mallet time, combo, minimap). Clear it and the banner offers **Level 2-1: Japanese Castle**
 (Enter or tap): a night-time outdoor stage of mossy ishigaki ramparts, a curved red bridge over a spiked moat, walkable kawara
 roofs, torii and paper lanterns under a starry sky with a moonlit keep. After it comes **Level 3-1: Bamboo Forest**: moonlit
 bamboo groves, mossy stone terraces, rope walkways over pits of sharpened bamboo, small shrines whose roofs you can stand on, torii and
@@ -20,7 +22,7 @@ theme, and the duel has its own (audio-kit, rendered in the browser; no audio fi
 |---|---|
 | A D / Arrows | Run |
 | Space / W / Up / K | Jump (hold for height) |
-| J / X | Katana slash (costs energy) |
+| J / X | Katana slash (costs energy); with the mallet, a heavy swing that smashes casks (free) |
 | S / Down | Drop through ledges |
 | Q / E | Red vial (+2 hp) / blue vial (full energy) |
 | R, Esc / P | Restart, pause |
