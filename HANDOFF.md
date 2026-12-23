@@ -1,5 +1,5 @@
 ---
-status: COMPLETE (Level 1 eased + the barrel tower, the Cask Brute and the mallet, 2026-12-22): waiting on a human playtest; the tower commit is LOCAL
+status: COMPLETE (Level 1 eased + the barrel tower, the Cask Brute and the mallet, 2026-12-22): waiting on a human playtest; the tower commit is pushed (ed830be)
 next: `npm start`, then play http://localhost:4781/?level=level01
 depends: [game-factory]
 ---
@@ -10,7 +10,7 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 
 ## Start here (about 2 minutes)
 
-1. Run `git status -sb`. Expect a clean tree, with `main` ahead of `origin/main` by the barrel-tower commit until it is pushed.
+1. Run `git status -sb`. Expect a clean tree, level with `origin/main`.
 2. Baseline: `npm test` (expect 287 pass) and `npm run verify` (expect `VERIFY OK`). Run them on the Linux build host when it answers ssh; otherwise run locally and say so.
 3. Read the "Gotchas" section of `CHECKPOINT.md` before changing kits, generated files or game-factory.
 
@@ -18,7 +18,7 @@ This is for a fresh session with no context. The full state is in `CHECKPOINT.md
 
 1. Pushed the boss commits and a docs fix (`9041075`).
 2. Feedback: Level 1 too hard and the game a bit dull; asked for an enemy rolling barrels down a stack and a tool to smash them. Built an original take (plan: `docs/plans/barrel-tower.md`): Level 1 eased (Neo 7 hp, 2-hp guards, wider ledges, more vials) and ends in **the barrel tower** with **the Cask Brute** (`src/sim/barrels.js`, entity `brute`), casks that zig-zag down, and the **mallet** pickup (`m`). The bot policy learned to climb stairs in chimneys. 287/287 tests and every gate green on the build host; botplay 10/10 on every tier.
-3. The commit is local. Push only when the user approves.
+3. Pushed to origin main (`ed830be`) on the user's OK.
 
 ## Earlier (2026-12-21, second session)
 

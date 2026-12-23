@@ -1,6 +1,6 @@
 ---
-status: COMPLETE (Level 1 eased and given the barrel tower + mallet, 2026-12-22): paused for a human playtest; the tower commit is LOCAL (not pushed)
-next: `npm start`, then play http://localhost:4781/?level=level01 (is it easier now? is the barrel tower fun?); then push once approved
+status: COMPLETE (Level 1 eased and given the barrel tower + mallet, 2026-12-22): paused for a human playtest; the tower commit is pushed (ed830be)
+next: `npm start`, then play http://localhost:4781/?level=level01 (is it easier now? is the barrel tower fun?)
 depends: [game-factory (scaffold, art-kit incl. sheet slicing, character-kit, audio-kit), raw-specs]
 ---
 
@@ -12,7 +12,7 @@ Third game in the hub: **Pixel Shinobi Rx**, a 2D side-scrolling pixel-art ninja
 
 ## In progress (2026-12-20)
 
-- None open. 2026-12-22 user feedback (verbatim): "the first level is too hard, but also we need some sort of enemy standing at the top of the stack rolling barrels down more like Donkey Kong. This game is a little bit boring how it is. Also need some sort of tool to swing with the rolling barrels so we can smash that". Built as an original take (the Cask Brute, sake casks, a mallet; no names, characters or art from that game): plan and decisions in `docs/plans/barrel-tower.md`. Committed locally, not pushed: pushing needs the user's OK.
+- None open. 2026-12-22 user feedback (verbatim): "the first level is too hard, but also we need some sort of enemy standing at the top of the stack rolling barrels down more like Donkey Kong. This game is a little bit boring how it is. Also need some sort of tool to swing with the rolling barrels so we can smash that". Built as an original take (the Cask Brute, sake casks, a mallet; no names, characters or art from that game): plan and decisions in `docs/plans/barrel-tower.md`. Pushed to origin main as `ed830be`.
 
 ## Done (with evidence)
 
